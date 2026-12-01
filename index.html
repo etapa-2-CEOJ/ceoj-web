@@ -1681,9 +1681,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
 <!-- PRESENTATION -->
 
 <script>
-const APP_VERSION = 'v1.0.151';
-const RESEND_KEY = 're_3rs42YnH_EcRSbhCViBjS1av4W6eq5Y9M';
-const RESEND_FROM = 'pagos@oholeyconstruye.com.ar';
+const APP_VERSION = 'v1.0.152';
 document.addEventListener('DOMContentLoaded',()=>{
   const el=document.getElementById('tb-ver');if(el)el.textContent=APP_VERSION;
   try { const saved=localStorage.getItem('sluis_rows'); if(saved){ window._sluisRows=JSON.parse(saved); renderSLuis(); } } catch(_) {}
@@ -3831,35 +3829,6 @@ async function delDonante(id) {
   catch(e) { toast('Error: ' + e.message, 'err'); }
 }
 
-async function sendPaymentEmail(donante, montoPago) {
-  if (!donante.email || !RESEND_KEY || RESEND_KEY === 'TU_API_KEY_AQUI') return;
-  const cur = donante.currency || 'USD';
-  const montoFmt = parseFloat(montoPago).toLocaleString('es-AR');
-  const pagadoFmt = parseFloat(donante.pagado).toLocaleString('es-AR');
-  try {
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { 'Authorization': 'Bearer ' + RESEND_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        from: RESEND_FROM,
-        to: [donante.email],
-        subject: 'Confirmación de pago recibido – CEOJ',
-        html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;color:#1a2540">
-<h2 style="color:#b8860b">Confirmación de pago</h2>
-<p>Estimado/a <strong>${donante.name}</strong>,</p>
-<p>Confirmamos la recepción de su pago por <strong>${cur} ${montoFmt}</strong>.</p>
-<p>Total acumulado: <strong>${cur} ${pagadoFmt}</strong>.</p>
-<p>Muchas gracias por su generosa contribución al proyecto CEOJ.<br>¡Su apoyo hace posible esta obra!</p>
-<p style="margin-top:32px;font-size:12px;color:#94a3b8">Este es un mensaje automático. Ante cualquier consulta, respondé a este correo.</p>
-</div>`
-      })
-    });
-    const resBody = await res.json().catch(() => ({}));
-    console.log('Resend status:', res.status, resBody);
-    if (!res.ok) console.error('Resend error detail:', JSON.stringify(resBody));
-  } catch(e) { console.warn('Resend error:', e); }
-}
-
 async function saveDonante() {
   const id = fv('m-don-id'), name = fv('m-don-name').trim();
   if (!name) { toast('El nombre es obligatorio', 'err'); return; }
@@ -3888,9 +3857,6 @@ async function saveDonante() {
   try {
     if (id) { await API.put('donantes/' + id, data); toast('Donante actualizado ✓', 'ok'); }
     else { await API.post('donantes', data); toast('Donante registrado ✓', 'ok'); }
-    if (data.email && data.pagado > pagadoOrig) {
-      sendPaymentEmail(data, data.pagado - pagadoOrig).catch(()=>{});
-    }
     if (data.email && pagadoCambio) {
       fetch('https://czsqbdjlptcgkxrrfceu.supabase.co/functions/v1/send-email', {
         method: 'POST',
