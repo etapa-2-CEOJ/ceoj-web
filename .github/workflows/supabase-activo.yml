@@ -1,0 +1,43 @@
+name: Mantener Supabase activo
+
+# Consulta de solo lectura a la base para evitar la pausa por inactividad (7 días).
+# Si falla, GitHub marca la ejecución en rojo.
+on:
+  schedule:
+    - cron: '17 11 */2 * *' # días impares del mes, 08:17 de Argentina
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write # solo para renovar la programación (último paso)
+
+jobs:
+  consulta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Consultar la base
+        run: |
+          set -euo pipefail
+          # URL y clave pública: se toman de index.html para no duplicarlas
+          URL=$(sed -n "s/^const SB_URL = '\([^']*\)'.*/\1/p" index.html)
+          KEY=$(sed -n "s/^const SB_KEY = '\([^']*\)'.*/\1/p" index.html)
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then
+            echo "::error::No se encontró SB_URL o SB_KEY en index.html"
+            exit 1
+          fi
+          for tabla in etapas novedades naming; do
+            curl -sS --fail --retry 3 --retry-delay 10 --retry-all-errors --max-time 30 \
+              -o /dev/null -w "$tabla: HTTP %{http_code}\n" \
+              -H "apikey: $KEY" "$URL/rest/v1/$tabla?select=*&limit=1"
+          done
+
+      # GitHub desactiva los cron de repos públicos tras 60 días sin actividad.
+      # Volver a habilitar el workflow renueva ese plazo.
+      - name: Renovar la programación
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/supabase-activo.yml/enable"
