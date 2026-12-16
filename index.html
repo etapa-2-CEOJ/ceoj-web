@@ -244,6 +244,18 @@ body:not(.private-mode) .private-only{display:none!important}
 #fp-view-tog button{border:none;background:transparent;padding:7px 13px;font-size:12px;font-weight:700;color:#64748b;cursor:pointer;font-family:inherit}
 #fp-view-tog button+button{border-left:1.5px solid #e2e8f0}
 #fp-view-tog button.on{background:#1a2540;color:#fff}
+#fp-vid-box{position:relative;width:100%;aspect-ratio:16/9;background:#0b1220}
+#fp-vid-box iframe,#fp-yt{position:absolute;inset:0;width:100%;height:100%;border:0}
+#fp-vid-end{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(11,18,32,.72);z-index:56}
+#fp-vid-end.on{display:flex}
+#fp-vid-end button{border:none;background:#c8880a;color:#fff;font-weight:700;font-size:14px;padding:10px 20px;border-radius:8px;cursor:pointer;font-family:inherit}
+#fp-vid-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 10px;background:#fff;border-top:1.5px solid #e2e8f0}
+#fp-vid-chaps{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+#fp-vid-chaps button{border:1.5px solid #e2e8f0;background:#f8fafc;color:#1a2540;border-radius:16px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+#fp-vid-chaps button small{color:#94a3b8;font-family:'DM Mono',monospace;margin-left:3px}
+#fp-vid-chaps button.on{background:#1a2540;border-color:#1a2540;color:#fff}
+#fp-vid-chaps button.on small{color:#f5c048}
+#fp-vid-bar a{font-size:12px;font-weight:600;color:#c8880a;text-decoration:none;white-space:nowrap}
 .fp-room{cursor:pointer;transition:opacity .15s}.fp-room:hover{opacity:.8}
 .fp-handle{fill:#fff;stroke:#c8880a;stroke-width:1.5;cursor:pointer;transition:fill .1s}
 .fp-handle:hover{fill:#c8880a}
@@ -746,6 +758,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
       <div id="fp-view-tog" role="group" aria-label="Vista del plano">
         <button type="button" data-v="2d" onclick="fpSetView('2d')">2D</button>
         <button type="button" data-v="3d" onclick="fpSetView('3d')">3D</button>
+        <button type="button" data-v="video" onclick="fpSetView('video')">🎥 Recorrido</button>
       </div>
       <button class="btn btn-ghost btn-sm private-only" onclick="toggleFPCoords()" id="btn-fp-coords" title="Muestra coordenadas al pasar el cursor — útil para calibrar posición de zonas">📍 Calibrar</button>
       <button class="btn btn-ghost btn-sm private-only" onclick="toggleFPEdit()" id="btn-fp-edit">✏️ Editar zonas</button>
@@ -1636,7 +1649,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
 <!-- PRESENTATION -->
 
 <script>
-const APP_VERSION = 'v1.0.165';
+const APP_VERSION = 'v1.0.166';
 // Avisos a donantes por email y WhatsApp: desactivados por ahora. Poner en true para reactivarlos.
 const NOTIFICACIONES_ACTIVAS = false;
 document.addEventListener('DOMContentLoaded',()=>{
@@ -1659,6 +1672,8 @@ const I18N_EN = {
   'Elegí un piso para ver su plano': 'Choose a floor to see its plan',
   'Pasá el cursor por un nivel · Click para abrir su plano': 'Hover over a level · Click to open its plan',
   'Click para abrir el plano': 'Click to open the plan',
+  '🎥 Recorrido': '🎥 Tour', 'Fachada': 'Facade', 'Hall de entrada': 'Entrance lobby', 'Hall Agüero': 'Agüero lobby',
+  'Recepción y salón de fiestas': 'Reception & event hall', '↻ Ver de nuevo': '↻ Watch again', 'Ver recorrido completo ↗': 'Watch full tour ↗',
   '🏢 Ver edificio': '🏢 View building', 'Ver edificio': 'View building', 'Edificio': 'Building',
   '6° Piso': '6th Floor', '5° Piso': '5th Floor', '4° Piso': '4th Floor', '3° Piso': '3rd Floor', '2° Piso': '2nd Floor', '1° Piso': '1st Floor',
   '6° PISO': '6TH FLOOR', '5° PISO': '5TH FLOOR', '4° PISO': '4TH FLOOR', '3° PISO': '3RD FLOOR', '2° PISO': '2ND FLOOR', '1° PISO': '1ST FLOOR',
@@ -4748,16 +4763,118 @@ function fpBaseRooms(fid) {
     W: Math.round(t.a * r.W),       H: Math.round(t.b * r.H) }));
 }
 function fpSetView(v) {
-  fpView = v === '3d' ? '3d' : '2d';
-  try { localStorage.setItem('ceoj_fp_view', fpView); } catch (_) {}
+  fpView = v === '3d' ? '3d' : v === 'video' ? 'video' : '2d';
+  // El recorrido no se recuerda entre visitas (no arranca un video solo al entrar)
+  if (fpView !== 'video') { try { localStorage.setItem('ceoj_fp_view', fpView); } catch (_) {} }
   fpEditSelId = null;
   renderFloor(fpCurrent);
 }
 function fpSyncViewTog() {
+  const cur = fpIsVideo() ? 'video' : fpIs3D() ? '3d' : '2d';
   document.querySelectorAll('#fp-view-tog button').forEach(b => {
-    const on = b.dataset.v === (fpIs3D() ? '3d' : '2d');
+    if (b.dataset.v === 'video') b.style.display = FP_VIDEO[fpCurrent] ? '' : 'none';
+    const on = b.dataset.v === cur;
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
   });
+}
+
+// ── Recorrido en video por piso ──────────────────────────────
+// Un solo video de YouTube; cada piso reproduce sus tramos seguidos (en segundos).
+const FP_VIDEO_ID = 'C1n9aPIp6io';
+const FP_VIDEO = {
+  pb: [
+    { t: 'Fachada',          a: 0,   b: 10  },
+    { t: 'Hall de entrada',  a: 10,  b: 21  },
+    { t: 'Comedor',          a: 21,  b: 25  },
+    { t: 'Patio',            a: 25,  b: 31  },
+    { t: 'Hall Agüero',      a: 101, b: 105 },
+  ],
+  p1:      [{ t: 'Piso 1',  a: 35, b: 50 }],
+  p2:      [{ t: 'Piso 2',  a: 50, b: 56 }],
+  p3:      [{ t: 'Piso 3',  a: 56, b: 58 }],
+  p4:      [{ t: 'Piso 4',  a: 58, b: 70 }],
+  p6:      [{ t: 'Piso 6',  a: 83, b: 89 }],
+  terraza: [{ t: 'Terraza', a: 89, b: 101 }],
+  ss2: [
+    { t: 'Recepción y salón de fiestas', a: 105, b: 112 },
+    { t: 'Gimnasio',                     a: 112, b: 114 },
+  ],
+};
+let fpVid = null, fpVidTimer = null, fpVidIdx = 0, fpVidFid = null;
+
+function fpIsVideo(fid) { return fpView === 'video' && !fpEditMode && !!FP_VIDEO[fid || fpCurrent]; }
+
+function fpVidStop() {
+  clearInterval(fpVidTimer); fpVidTimer = null;
+  if (fpVid) { try { fpVid.destroy(); } catch (_) {} }
+  fpVid = null; fpVidFid = null;
+}
+function fpYTReady(cb) {
+  if (window.YT && YT.Player) return cb();
+  (window._fpYTq = window._fpYTq || []).push(cb);
+  if (!document.getElementById('yt-api')) {
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => {
+      if (typeof prev === 'function') prev();
+      (window._fpYTq || []).splice(0).forEach(f => f());
+    };
+    const s = document.createElement('script');
+    s.id = 'yt-api'; s.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(s);
+  }
+}
+function fpVidMark() {
+  document.querySelectorAll('#fp-vid-chaps button').forEach((b, i) => b.classList.toggle('on', i === fpVidIdx));
+}
+function fpVidGo(i) {
+  const segs = FP_VIDEO[fpVidFid]; if (!segs || !segs[i]) return;
+  fpVidIdx = i; fpVidMark();
+  document.getElementById('fp-vid-end')?.classList.remove('on');
+  if (fpVid && fpVid.seekTo) { fpVid.seekTo(segs[i].a, true); fpVid.playVideo(); }
+}
+function fpVidTick() {
+  const segs = FP_VIDEO[fpVidFid];
+  if (!fpVid || !segs || !fpVid.getCurrentTime) return;
+  // Si se salió de la sección Plantas, se pausa
+  if (!document.querySelector('#pg-planos.on')) { try { fpVid.pauseVideo(); } catch (_) {} return; }
+  if (fpVid.getPlayerState() !== 1) return;              // solo mientras reproduce
+  const t = fpVid.getCurrentTime();
+  const inSeg = segs.findIndex(s => t >= s.a - 0.3 && t < s.b);
+  if (inSeg >= 0) { if (inSeg !== fpVidIdx) { fpVidIdx = inSeg; fpVidMark(); } return; }
+  // Fuera de los tramos del piso: salta al siguiente o termina
+  const next = segs.findIndex(s => s.a > t);
+  if (next >= 0) { fpVidIdx = next; fpVidMark(); fpVid.seekTo(segs[next].a, true); }
+  else { fpVid.pauseVideo(); document.getElementById('fp-vid-end')?.classList.add('on'); }
+}
+function fpVidStart(fid) {
+  fpVidStop();
+  fpVidFid = fid; fpVidIdx = 0;
+  const segs = FP_VIDEO[fid];
+  fpYTReady(() => {
+    if (fpVidFid !== fid || !document.getElementById('fp-yt')) return;
+    fpVid = new YT.Player('fp-yt', {
+      host: 'https://www.youtube-nocookie.com',
+      videoId: FP_VIDEO_ID,
+      playerVars: { start: segs[0].a, autoplay: 1, rel: 0, playsinline: 1, modestbranding: 1 },
+      events: { onReady: e => { try { e.target.playVideo(); } catch (_) {} } },
+    });
+    fpVidTimer = setInterval(fpVidTick, 250);
+  });
+}
+function fpVidHTML(fid, title) {
+  const segs = FP_VIDEO[fid];
+  const mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  return `
+    <div id="fp-vid-box">
+      <div id="fp-yt"></div>
+      ${title}
+      <div id="fp-vid-end"><button type="button" onclick="fpVidGo(0)">↻ Ver de nuevo</button></div>
+    </div>
+    <div id="fp-vid-bar">
+      <div id="fp-vid-chaps">${segs.map((s, i) =>
+        `<button type="button" onclick="fpVidGo(${i})"${i === 0 ? ' class="on"' : ''}>${s.t} <small>${mmss(s.a)}</small></button>`).join('')}</div>
+      <a href="https://www.youtube.com/watch?v=${FP_VIDEO_ID}" target="_blank" rel="noopener">Ver recorrido completo ↗</a>
+    </div>`;
 }
 
 // ── Estado del plano ─────────────────────────────────────────
@@ -4769,6 +4886,7 @@ let namingPublicSnapshot = null;
 
 function renderFloor(fid) {
   fpCurrent = fid || 'pb';
+  fpVidStop();
   document.getElementById('pg-planos')?.classList.remove('fp-overview');
   fpMarkMini();
   const selEl = document.getElementById('floor-sel');
@@ -4795,6 +4913,17 @@ function renderFloor(fid) {
   wrap.style.overflow = 'hidden';
   wrap.style.border = '1.5px solid #e2e8f0';
 
+  const lvT = edifLevel(fpCurrent);
+  const titleHTML = `<div id="fp-floor-title"><b>${lvT ? lvT.n.toUpperCase() : d.label}</b>${lvT ? `<span>${lvT.u}</span>` : ''}</div>`;
+
+  if (fpIsVideo()) {
+    // Vista recorrido: video del piso en lugar del plano
+    wrap.style.background = '#0b1220';
+    wrap.innerHTML = fpVidHTML(fpCurrent, titleHTML);
+    fpFitSize();
+    requestAnimationFrame(fpFitSize);
+    fpVidStart(fpCurrent);
+  } else {
   wrap.innerHTML = `
     <!-- Capa escalable (para pinch-zoom en celular) -->
     <div id="fp-zoom-layer" style="transform-origin:0 0;position:relative;width:100%;will-change:transform">
@@ -4815,8 +4944,7 @@ function renderFloor(fid) {
       </svg>
     </div>
     <!-- Nombre del piso (fijo, fuera del zoom) -->
-    ${(() => { const lv = edifLevel(fpCurrent);
-      return `<div id="fp-floor-title"><b>${lv ? lv.n.toUpperCase() : d.label}</b>${lv ? `<span>${lv.u}</span>` : ''}</div>`; })()}
+    ${titleHTML}
     <!-- Controles de zoom -->
     <div id="fp-zoom-ctrl" style="position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:5px;z-index:60">
       <div id="fp-zoom-pct" style="text-align:center;font-size:9px;font-weight:700;color:#64748b;font-family:'DM Mono',monospace;background:rgba(255,255,255,.9);border-radius:5px;padding:2px 0">100%</div>
@@ -4828,6 +4956,7 @@ function renderFloor(fid) {
   fpInitZoom();
   fpFitSize();
   requestAnimationFrame(fpFitSize);
+  }
   // Summary panel
   const rooms = fpGetRooms(fpCurrent).filter(r => r.m2 > 0);
   const total = rooms.reduce((a, r) => a + r.m2, 0);
@@ -4922,10 +5051,12 @@ function fpFitSize() {
   const box = wrap.parentElement;
   if (!box || !box.clientWidth) return;            // página oculta: se ajusta al mostrarla
   const dims = fpDims();
-  const ratio = dims.vh / dims.vw;
+  const vid = !!document.getElementById('fp-vid-box');
+  const ratio = vid ? 9 / 16 : dims.vh / dims.vw;
   const cs = getComputedStyle(box);
   const availW = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-  const availH = window.innerHeight - Math.max(0, wrap.getBoundingClientRect().top) - 18;
+  const availH = window.innerHeight - Math.max(0, wrap.getBoundingClientRect().top) - 18
+    - (vid ? (document.getElementById('fp-vid-bar')?.offsetHeight || 50) : 0);
   let w = availW;
   if (availH > 240 && availW * ratio > availH) w = Math.floor(availH / ratio);
   wrap.style.width = w + 'px';
@@ -6229,6 +6360,7 @@ function renderEdif() {
 }
 // Vista general de Plantas: el corte grande del edificio
 function fpShowEdif() {
+  fpVidStop();
   renderEdif();
   document.getElementById('pg-planos')?.classList.add('fp-overview');
   const tip = document.getElementById('fp-tooltip'); if (tip) tip.style.display = 'none';
