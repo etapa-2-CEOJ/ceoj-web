@@ -741,7 +741,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
 <!-- PAGES -->
 <!-- OVERVIEW -->
 <div class="pg" id="pg-overview">
-  <div class="ph"><div><h1>Resumen General</h1><p id="ov-sub">CEOJ Etapa 2 · Tucumán 3177 / Agüero 841, CABA · Jun 2026 → Dic 2029</p></div>
+  <div class="ph"><div><h1>Resumen General</h1><p id="ov-sub">CEOJ Etapa 2 · Tucumán 3177 / Agüero 841, CABA · Ago 2026 → Ene 2030</p></div>
     <div class="ph-btns"><button class="btn btn-ghost btn-sm" id="btn-ov-refresh" onclick="renderOverview()" title="Actualizar datos">↻ Actualizar</button><button class="btn btn-ghost btn-sm" onclick="goPage('galeria')">Galería</button><button class="btn btn-gold" onclick="openPres()">&#9654; Presentar</button></div></div>
   <div class="pc">
     <div class="g4" id="ov-kpis"></div>
@@ -758,7 +758,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
 
 <!-- AVANCE -->
 <div class="pg" id="pg-avance">
-  <div class="ph"><div><h1>Avance de Obra</h1><p>Inicio Junio 2026 · Finalización Diciembre 2029</p></div>
+  <div class="ph"><div><h1>Avance de Obra</h1><p>Inicio Agosto 2026 · Finalización Enero 2030</p></div>
     <div class="ph-btns private-only"><button class="btn btn-ghost btn-sm" id="btn-nov" onclick="openModal('novedad')">+ Novedad</button><button class="btn btn-gold btn-sm" id="btn-et" onclick="openModal('etapa')">+ Etapa</button></div></div>
   <div class="pc">
     <div class="g4" id="av-kpis"></div>
@@ -1228,8 +1228,8 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
         <div><b>18.000</b><span>m² totales</span></div>
         <div><b id="p-alumnos">1.300</b><span>alumnos</span></div>
         <div><b>10</b><span>niveles</span></div>
-        <div><b>Jun 2026</b><span>inicio</span></div>
-        <div><b>Dic 2029</b><span>entrega</span></div>
+        <div><b>Ago 2026</b><span>inicio</span></div>
+        <div><b>Ene 2030</b><span>entrega</span></div>
         <div class="hero-addr">Tucumán 3177 / Agüero 841, CABA</div>
       </div>
     </div>
@@ -1293,7 +1293,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
           </div>
           <div style="padding:28px 16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:14px;position:relative;overflow:hidden">
             <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#c8880a,#fbbf24)"></div>
-            <div style="font-size:52px;font-weight:900;color:#fbbf24;line-height:1;font-size:38px">2029</div>
+            <div style="font-size:52px;font-weight:900;color:#fbbf24;line-height:1;font-size:38px">2030</div>
             <div style="font-size:11px;color:rgba(255,255,255,.5);margin-top:6px;text-transform:uppercase;letter-spacing:.1em">entrega del edificio</div>
           </div>
         </div>
@@ -1698,7 +1698,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
 <!-- PRESENTATION -->
 
 <script>
-const APP_VERSION = 'v1.0.173';
+const APP_VERSION = 'v1.0.174';
 // Avisos a donantes por email y WhatsApp: desactivados por ahora. Poner en true para reactivarlos.
 const NOTIFICACIONES_ACTIVAS = false;
 document.addEventListener('DOMContentLoaded',()=>{
@@ -1744,7 +1744,7 @@ const I18N_EN = {
   'Naming': 'Naming',
   'Resumen': 'Summary',
   // ── Encabezados de páginas públicas ──
-  'Inicio Junio 2026 · Finalización Diciembre 2029': 'Start June 2026 · Completion December 2029',
+  'Inicio Agosto 2026 · Finalización Enero 2030': 'Start August 2026 · Completion January 2030',
   'Planos Interactivos': 'Interactive Floor Plans',
   'Hover para ver info · Click para detalles · 🔍 Zoom con +/−, la rueda o pellizcando · arrastrá para mover': 'Hover for info · Click for details · 🔍 Zoom with +/−, wheel or pinch · drag to move',
   'Galería de Renders': 'Renderings Gallery',
@@ -1963,7 +1963,7 @@ const I18N_EN = {
   'niveles': 'levels',
   'inicio': 'start',
   'entrega': 'delivery',
-  'Dic 2029': 'Dec 2029',
+  'Dic 2029': 'Dec 2029', 'Ene 2030': 'Jan 2030', 'Ago 2026': 'Aug 2026', 'Ago 2026 → Ene 2030': 'Aug 2026 → Jan 2030',
   'Nuestra misión': 'Our mission',
   'Un espacio donde cada alumno': 'A space where every student',
   'descubre su identidad judía': 'discovers their Jewish identity',
@@ -2390,7 +2390,7 @@ async function supabaseRouter(method, path, body) {
 
   if (path === 'config' && method === 'GET') {
     const rows = await SB.rest('GET', 'config', 'select=key,value') || [];
-    const defs = { nombre:'Centro Educativo Oholey Jinuj - Etapa 2',m2:'18000',alumnos:'1300',costo:'30000000',meta:'30000000',inicio:'2026-06-01',fin:'2029-12-31',direccion:'Tucuman 3177 / Aguero 841, CABA',code_admin:'',code_mkt:'' };
+    const defs = { nombre:'Centro Educativo Oholey Jinuj - Etapa 2',m2:'18000',alumnos:'1300',costo:'30000000',meta:'30000000',inicio:'2026-08-01',fin:'2030-01-31',direccion:'Tucuman 3177 / Aguero 841, CABA',code_admin:'',code_mkt:'' };
     const custom = {}; rows.forEach(r => { custom[r.key] = r.value; });
     return { ...defs, ...custom };
   }
@@ -2679,7 +2679,7 @@ function localRouter(method, path, body) {
 
   // CONFIG
   if (path === 'config' && method === 'GET') {
-    const defs = {nombre:'Centro Educativo Oholey Jinuj - Etapa 2',m2:'18000',alumnos:'1300',costo:'30000000',meta:'30000000',inicio:'2026-06-01',fin:'2029-12-31',direccion:'Tucumán 3177 / Agüero 841, CABA',code_admin:'',code_mkt:''};
+    const defs = {nombre:'Centro Educativo Oholey Jinuj - Etapa 2',m2:'18000',alumnos:'1300',costo:'30000000',meta:'30000000',inicio:'2026-08-01',fin:'2030-01-31',direccion:'Tucumán 3177 / Agüero 841, CABA',code_admin:'',code_mkt:''};
     const cfg = DB.load().__cfg || {};
     return Promise.resolve({...defs, ...cfg});
   }
@@ -3432,7 +3432,7 @@ async function renderOverview() {
     const nDon   = parseInt(stats.donantes?.total) || 0;
 
     eid('ov-kpis').innerHTML =
-      '<div class="kpi"><div class="kv">18.000 <small style="font-size:14px;color:#94a3b8;font-weight:400">m²</small></div><div class="kl">Superficie total</div><div class="kbadge kb-gold">Jun 2026 → Dic 2029</div></div>' +
+      '<div class="kpi"><div class="kv">18.000 <small style="font-size:14px;color:#94a3b8;font-weight:400">m²</small></div><div class="kl">Superficie total</div><div class="kbadge kb-gold">Ago 2026 → Ene 2030</div></div>' +
       '<div class="kpi"><div class="kv">' + gPct + '<small style="font-size:14px;color:#94a3b8;font-weight:400">%</small></div><div class="kl">Avance global</div><div class="prog"><div class="pf pf-teal" style="width:' + gPct + '%"></div></div></div>' +
       '<div class="kpi"><div class="kv">USD ' + Math.round(total).toLocaleString('es-AR') + '</div><div class="kl">Compromisos captados</div><div class="kbadge ' + (pct>=30?'kb-green':'kb-gold') + '">' + pct + '% de meta</div><div class="prog"><div class="pf" style="width:' + pct + '%"></div></div></div>' +
       '<div class="kpi"><div class="kv">' + nDon + '</div><div class="kl">Donantes activos</div><div class="kbadge kb-green">' + donantes.filter(d=>d.status==='confirmado').length + ' confirmados</div></div>';
@@ -3679,7 +3679,7 @@ async function renderAvance() {
       '<div class="kpi"><div class="kv">' + gPct + '<small style="font-size:14px;color:#94a3b8;font-weight:400">%</small></div><div class="kl">Avance global</div><div class="prog"><div class="pf pf-teal" style="width:' + gPct + '%"></div></div></div>' +
       '<div class="kpi"><div class="kv">' + done + '</div><div class="kl">Etapas completadas</div><div class="kbadge ' + (done>0?'kb-green':'kb-gold') + '">' + etapas.length + ' totales</div></div>' +
       '<div class="kpi"><div class="kv" style="font-size:15px">' + (act?act.name:'Sin etapa activa') + '</div><div class="kl">Etapa activa</div>' + (act?'<div class="kbadge kb-teal">'+act.pct+'%</div>':'') + '</div>' +
-      '<div class="kpi"><div class="kv" style="font-family:\'DM Mono\',monospace;font-size:18px">Dic 2029</div><div class="kl">Finalización estimada</div></div>';
+      '<div class="kpi"><div class="kv" style="font-family:\'DM Mono\',monospace;font-size:18px">Ene 2030</div><div class="kl">Finalización estimada</div></div>';
 
     eid('av-gantt').innerHTML = etapas.map(e => {
       const cls = e.status==='completado'?'gf-done':e.status==='activo'?'gf-active':'gf-pend';
