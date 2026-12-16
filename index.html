@@ -1681,7 +1681,9 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
 <!-- PRESENTATION -->
 
 <script>
-const APP_VERSION = 'v1.0.153';
+const APP_VERSION = 'v1.0.154';
+// Avisos a donantes por email y WhatsApp: desactivados por ahora. Poner en true para reactivarlos.
+const NOTIFICACIONES_ACTIVAS = false;
 document.addEventListener('DOMContentLoaded',()=>{
   const el=document.getElementById('tb-ver');if(el)el.textContent=APP_VERSION;
   try { const saved=localStorage.getItem('sluis_rows'); if(saved){ window._sluisRows=JSON.parse(saved); renderSLuis(); } } catch(_) {}
@@ -3838,7 +3840,7 @@ async function saveDonante() {
   const pagadoCambio = data.pagado !== pagadoOrig;
 
   let waUrl = null;
-  if (data.phone && !data.wa_unsub && pagadoCambio) {
+  if (NOTIFICACIONES_ACTIVAS && data.phone && !data.wa_unsub && pagadoCambio) {
     const tel = data.phone.replace(/\D/g,'').replace(/^0/,'').replace(/^(?!54)/,'54');
     const cur = data.currency || 'USD';
     const saldo = Math.round((data.compromiso||0) - (data.pagado||0));
@@ -3858,7 +3860,7 @@ async function saveDonante() {
   try {
     if (id) { await API.put('donantes/' + id, data); toast('Donante actualizado ✓', 'ok'); }
     else { await API.post('donantes', data); toast('Donante registrado ✓', 'ok'); }
-    if (data.email && pagadoCambio) {
+    if (NOTIFICACIONES_ACTIVAS && data.email && pagadoCambio) {
       fetch('https://czsqbdjlptcgkxrrfceu.supabase.co/functions/v1/send-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + SB.token },
@@ -5973,7 +5975,7 @@ async function syncSLuis() {
     toast('S.Luis: '+rows.length+' deudores cargados ✓','ok');
     renderDon();
 
-    for(let i=0; i<notificarSL.length; i++) {
+    for(let i=0; NOTIFICACIONES_ACTIVAS && i<notificarSL.length; i++) {
       const d = notificarSL[i];
       const cur = d.currency || 'USD';
       const saldo = Math.round((d.compromiso||0) - (d.pagado||0));
@@ -6077,7 +6079,7 @@ async function _autoSyncDonantes(rows) {
   renderDon();
 
   // Enviar notificaciones a los donantes con pagado actualizado
-  for(let i=0; i<notificar.length; i++) {
+  for(let i=0; NOTIFICACIONES_ACTIVAS && i<notificar.length; i++) {
     const d = notificar[i];
     const cur = d.currency || 'USD';
     const saldo = Math.round((d.compromiso||0) - (d.pagado||0));
