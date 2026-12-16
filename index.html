@@ -389,13 +389,19 @@ body:not(.private-mode) .private-only{display:none!important}
 #ps-1 .hero-stats>div:not(.hero-addr){display:flex;flex-direction:column;border-left:2px solid #c8880a;padding-left:10px}
 #ps-1 .hero-stats b{font-size:clamp(18px,2vw,28px);font-weight:800;color:#fff;line-height:1.1}
 #ps-1 .hero-stats span{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-top:3px}
-#ps-1 .hero-addr{margin-left:auto;font-size:11px;color:rgba(255,255,255,.55);letter-spacing:.04em}
+#ps-1 .hero-cue{position:absolute;right:clamp(24px,5vw,72px);bottom:clamp(16px,3vh,28px);z-index:3;display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:none;cursor:pointer;font-family:inherit;color:rgba(255,255,255,.85);font-size:9px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;opacity:0;animation:heroIn 1s 1.8s ease-out forwards;transition:opacity .4s}
+#ps-1 .hero-cue i{width:24px;height:38px;border:2px solid rgba(255,255,255,.8);border-radius:13px;position:relative}
+#ps-1 .hero-cue i::after{content:'';position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:#f5c048;animation:cueDot 1.8s ease-in-out infinite}
+#ps-1 .hero-cue::after{content:'';width:10px;height:10px;border-right:2px solid #f5c048;border-bottom:2px solid #f5c048;transform:rotate(45deg);animation:cueArrow 1.8s ease-in-out infinite}
+@keyframes cueDot{0%{transform:translateY(0);opacity:1}70%{transform:translateY(13px);opacity:0}100%{opacity:0}}
+@keyframes cueArrow{0%,100%{transform:translateY(0) rotate(45deg);opacity:.4}50%{transform:translateY(6px) rotate(45deg);opacity:1}}
+#pg-pres.scrolled #ps-1 .hero-cue{opacity:0!important;pointer-events:none}
 @media(max-width:768px){
   #ps-1 .hero-img img{object-position:40% 70%}
   #ps-1 .hero-shade{background:linear-gradient(180deg,rgba(6,9,20,.88) 0%,rgba(6,9,20,.55) 38%,rgba(6,9,20,0) 58%,rgba(6,9,20,0) 74%,rgba(6,9,20,.92) 100%)}
   #ps-1 .hero-brand img{height:32px}
   #ps-1 .hero-stats{gap:10px 16px}
-  #ps-1 .hero-addr{display:none}
+  #ps-1 .hero-cue span{display:none}
 }
 #pg-pres.fullscreen{position:fixed;inset:0;z-index:8000}
 .p-nav{position:absolute;top:0;left:0;right:0;padding:11px 22px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(to bottom,rgba(8,6,15,.9),transparent);z-index:2}
@@ -1312,8 +1318,8 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
       <div><b>10</b><span>niveles</span></div>
       <div><b>Ago 2026</b><span>inicio</span></div>
       <div><b>Ene 2030</b><span>entrega</span></div>
-      <div class="hero-addr">Tucumán 3177 / Agüero 841, CABA</div>
     </div>
+    <button type="button" class="hero-cue" onclick="goSlide(1)" aria-label="Bajar para ver más"><i></i><span>Deslizá para descubrir</span></button>
   </section>
 
   <!-- ── Accesos rápidos (como la web anterior) ─────────────── -->
@@ -1653,7 +1659,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
 <!-- PRESENTATION -->
 
 <script>
-const APP_VERSION = 'v1.0.176';
+const APP_VERSION = 'v1.0.177';
 // Avisos a donantes por email y WhatsApp: desactivados por ahora. Poner en true para reactivarlos.
 const NOTIFICACIONES_ACTIVAS = false;
 document.addEventListener('DOMContentLoaded',()=>{
@@ -1911,6 +1917,7 @@ const I18N_EN = {
   'CEOJ Etapa 2 · Proyecto Construcción': 'CEOJ Phase 2 · Construction Project',
   'Jabad Lubavitch Argentina': 'Chabad Lubavitch Argentina',
   'Centro Educativo': 'Education Center',
+  'Deslizá para descubrir': 'Scroll to discover',
   'Recorré el edificio piso a piso': 'Explore the building floor by floor', 'Así pensamos el futuro': 'How we imagine the future',
   'Avance de obra': 'Construction progress', 'Seguí la construcción': 'Follow the construction', 'Galería': 'Gallery', 'Plantas': 'Floor plans',
   'Diez niveles pensados': 'Ten levels designed', 'para crecer': 'to grow', 'Explorar las plantas interactivas →': 'Explore the interactive floor plans →',
@@ -6420,6 +6427,7 @@ function homeScroll() {
   if (!main) return;
   const max = main.scrollHeight - main.clientHeight;
   if (bar) bar.style.width = (max > 0 ? main.scrollTop / max * 100 : 0) + '%';
+  document.getElementById('pg-pres')?.classList.toggle('scrolled', main.scrollTop > 60);
   const vh = main.clientHeight;
   document.querySelectorAll('#pg-pres .h-bg').forEach(im => {
     const r = im.parentElement.getBoundingClientRect();
