@@ -1681,7 +1681,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
 <!-- PRESENTATION -->
 
 <script>
-const APP_VERSION = 'v1.0.152';
+const APP_VERSION = 'v1.0.153';
 document.addEventListener('DOMContentLoaded',()=>{
   const el=document.getElementById('tb-ver');if(el)el.textContent=APP_VERSION;
   try { const saved=localStorage.getItem('sluis_rows'); if(saved){ window._sluisRows=JSON.parse(saved); renderSLuis(); } } catch(_) {}
@@ -2318,17 +2318,18 @@ async function supabaseRouter(method, path, body) {
   }
 
   if (path === 'auth/register') {
-    const cfg = await supabaseRouter('GET', 'config', null);
-    const codeAdmin = cfg.code_admin || 'CEOJ2026', codeMkt = cfg.code_mkt || 'MKTG2026';
-    let role = 'viewer';
-    if (body.code === codeAdmin) role = 'admin';
-    else if (body.code === codeMkt) role = 'marketing';
+    // El rol lo asigna la base: el perfil nace 'viewer' y el código se valida con claim_role()
+    const role = 'viewer';
     const data = await SB.authReq('/auth/v1/signup', { email: (body.email||'').toLowerCase(), password: body.password });
     if (!data.user) throw new Error('Error creando usuario');
     const profile = { id: data.user.id, name: body.name||'', email: (body.email||'').toLowerCase(), phone: body.phone||'', role, active: true, notes: '' };
     await SB.rest('POST', 'profiles', '', profile);
     const token = data.session?.access_token || '';
     if (token) { localStorage.setItem('ceoj_token', token); API.token = token; }
+    if (token && (body.code || '').trim()) {
+      try { profile.role = await SB.rest('POST', 'rpc/claim_role', '', { code: body.code.trim() }) || profile.role; }
+      catch (e) { console.warn('claim_role:', e.message); }
+    }
     return { token, user: profile };
   }
 
@@ -2350,7 +2351,7 @@ async function supabaseRouter(method, path, body) {
 
   if (path === 'config' && method === 'GET') {
     const rows = await SB.rest('GET', 'config', 'select=key,value') || [];
-    const defs = { nombre:'Centro Educativo Oholey Jinuj - Etapa 2',m2:'18000',alumnos:'1300',costo:'30000000',meta:'30000000',inicio:'2026-06-01',fin:'2029-12-31',direccion:'Tucuman 3177 / Aguero 841, CABA',code_admin:'CEOJ2026',code_mkt:'MKTG2026' };
+    const defs = { nombre:'Centro Educativo Oholey Jinuj - Etapa 2',m2:'18000',alumnos:'1300',costo:'30000000',meta:'30000000',inicio:'2026-06-01',fin:'2029-12-31',direccion:'Tucuman 3177 / Aguero 841, CABA',code_admin:'',code_mkt:'' };
     const custom = {}; rows.forEach(r => { custom[r.key] = r.value; });
     return { ...defs, ...custom };
   }
@@ -2639,7 +2640,7 @@ function localRouter(method, path, body) {
 
   // CONFIG
   if (path === 'config' && method === 'GET') {
-    const defs = {nombre:'Centro Educativo Oholey Jinuj - Etapa 2',m2:'18000',alumnos:'1300',costo:'30000000',meta:'30000000',inicio:'2026-06-01',fin:'2029-12-31',direccion:'Tucumán 3177 / Agüero 841, CABA',code_admin:'CEOJ2026',code_mkt:'MKTG2026'};
+    const defs = {nombre:'Centro Educativo Oholey Jinuj - Etapa 2',m2:'18000',alumnos:'1300',costo:'30000000',meta:'30000000',inicio:'2026-06-01',fin:'2029-12-31',direccion:'Tucumán 3177 / Agüero 841, CABA',code_admin:'',code_mkt:''};
     const cfg = DB.load().__cfg || {};
     return Promise.resolve({...defs, ...cfg});
   }
@@ -4181,8 +4182,9 @@ async function saveConfig() {
   ['nombre','m2','alumnos','costo','meta','inicio','fin','direccion','code-admin','code-mkt'].forEach(k => {
     const el = eid('cfg-' + k); if(el) data[k.replace('-','_')] = el.value;
   });
-  data.code_admin = fv('cfg-code-admin') || 'CEOJ2026';
-  data.code_mkt = fv('cfg-code-mkt') || 'MKTG2026';
+  // Si un código queda vacío no se envía, para no pisar el guardado
+  if (!data.code_admin) delete data.code_admin;
+  if (!data.code_mkt) delete data.code_mkt;
   try {
     await API.put('config', data);
     const tn = eid('tb-name'); if(tn) tn.textContent = fv('cfg-tb-name') || 'Oholey Jinuj';
