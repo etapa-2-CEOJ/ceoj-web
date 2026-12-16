@@ -1759,7 +1759,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
 <!-- PRESENTATION -->
 
 <script>
-const APP_VERSION = 'v1.0.158';
+const APP_VERSION = 'v1.0.159';
 // Avisos a donantes por email y WhatsApp: desactivados por ahora. Poner en true para reactivarlos.
 const NOTIFICACIONES_ACTIVAS = false;
 document.addEventListener('DOMContentLoaded',()=>{
@@ -6363,6 +6363,9 @@ function openEdifPlan(f) {
   const l = edifLevel(f);
   if (!l || !FLOOR_MAP[f]) return;
   edifOut();
+  // La ficha de espacios vive dentro de la página de Planos (oculta aquí): se mueve al body
+  const fpTip = document.getElementById('fp-tooltip');
+  if (fpTip && fpTip.parentNode !== document.body) document.body.appendChild(fpTip);
   if (edifCur === null) edifPrevFp = fpCurrent;
   edifCur = f;
   fpCurrent = f;                       // fpHover toma los datos del piso actual
