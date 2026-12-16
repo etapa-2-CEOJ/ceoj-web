@@ -269,6 +269,35 @@ body:not(.private-mode) .private-only{display:none!important}
 .fp-handle:hover{fill:#c8880a}
 #fp-edit-panel{background:linear-gradient(to bottom,#fffbf0,#fff);border-bottom:1px solid #fde68a}
 #pg-pres{background:#08060F;display:none;flex-direction:column;flex:1;overflow:hidden;position:relative}
+/* ── Portada: fachada ── */
+#ps-1{padding:0;background:#08060F;overflow:hidden;align-items:stretch;justify-content:flex-start}
+#ps-1 .hero-img{position:absolute;inset:0;overflow:hidden}
+#ps-1 .hero-img img{width:100%;height:100%;object-fit:cover;object-position:52% 62%;transform-origin:38% 70%;animation:heroZoom 22s ease-out forwards}
+@keyframes heroZoom{from{transform:scale(1.14)}to{transform:scale(1.02)}}
+#ps-1 .hero-shade{position:absolute;inset:0;pointer-events:none;background:
+  linear-gradient(90deg,rgba(6,9,20,.9) 0%,rgba(6,9,20,.62) 30%,rgba(6,9,20,0) 56%),
+  linear-gradient(180deg,rgba(6,9,20,.55) 0%,rgba(6,9,20,0) 26%,rgba(6,9,20,0) 78%,rgba(6,9,20,.92) 100%)}
+#ps-1 .hero-txt{position:relative;z-index:2;max-width:620px;padding:clamp(28px,6vh,70px) clamp(24px,5vw,72px) 0}
+#ps-1 .hero-brand{display:flex;align-items:center;gap:12px;margin-bottom:clamp(18px,4vh,40px);opacity:0;animation:heroIn .9s .2s ease-out forwards}
+#ps-1 .hero-brand img{height:44px;filter:brightness(0) invert(1);opacity:.95}
+#ps-1 .hero-brand span{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:rgba(255,255,255,.75);font-weight:700}
+#ps-1 .hero-kicker{display:inline-block;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#e8a020;font-weight:800;padding-bottom:10px;margin-bottom:16px;border-bottom:2px solid #c8880a;opacity:0;animation:heroIn .9s .45s ease-out forwards}
+#ps-1 h1{font-family:'Playfair Display',serif;font-size:clamp(34px,5.6vw,78px);line-height:1.02;color:#fff;font-weight:700;letter-spacing:-.01em;text-shadow:0 4px 30px rgba(0,0,0,.45);opacity:0;animation:heroIn 1.1s .7s ease-out forwards}
+#ps-1 h1 span{color:#f5c048;font-style:italic}
+#ps-1 .hero-sub{margin-top:18px;font-size:clamp(13px,1.3vw,17px);line-height:1.6;color:rgba(255,255,255,.82);max-width:460px;opacity:0;animation:heroIn 1s 1.05s ease-out forwards}
+@keyframes heroIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+#ps-1 .hero-stats{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:flex-end;flex-wrap:wrap;gap:0 clamp(18px,3vw,46px);padding:0 clamp(24px,5vw,72px) clamp(16px,3vh,28px);opacity:0;animation:heroIn 1s 1.4s ease-out forwards}
+#ps-1 .hero-stats>div:not(.hero-addr){display:flex;flex-direction:column;border-left:2px solid #c8880a;padding-left:10px}
+#ps-1 .hero-stats b{font-size:clamp(18px,2vw,28px);font-weight:800;color:#fff;line-height:1.1}
+#ps-1 .hero-stats span{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-top:3px}
+#ps-1 .hero-addr{margin-left:auto;font-size:11px;color:rgba(255,255,255,.55);letter-spacing:.04em}
+@media(max-width:768px){
+  #ps-1 .hero-img img{object-position:40% 70%}
+  #ps-1 .hero-shade{background:linear-gradient(180deg,rgba(6,9,20,.88) 0%,rgba(6,9,20,.55) 38%,rgba(6,9,20,0) 58%,rgba(6,9,20,0) 74%,rgba(6,9,20,.92) 100%)}
+  #ps-1 .hero-brand img{height:32px}
+  #ps-1 .hero-stats{gap:10px 16px}
+  #ps-1 .hero-addr{display:none}
+}
 #pg-pres.on{display:flex}
 #pg-pres.fullscreen{position:fixed;inset:0;z-index:8000}
 .p-nav{position:absolute;top:0;left:0;right:0;padding:11px 22px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(to bottom,rgba(8,6,15,.9),transparent);z-index:2}
@@ -1179,23 +1208,23 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
   </div>
   <div class="p-slides" id="p-slides">
 
-    <!-- ── SLIDE 1: HERO ─────────────────────────────────────── -->
-    <div class="p-slide on" id="ps-1" style="background:linear-gradient(150deg,#060C1A 0%,#0f1a35 50%,#080E20 100%);text-align:center;overflow:hidden">
-      <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 30% 40%,rgba(200,136,10,.13),transparent 55%),radial-gradient(ellipse at 70% 70%,rgba(26,37,64,.5),transparent 60%)"></div>
-      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#e8a020 40%,#c8880a 60%,transparent)"></div>
-      <div style="position:relative;max-width:700px">
-        <img id="prs-logo" src="" style="height:80px;filter:brightness(0) invert(1);margin-bottom:20px;opacity:.92" alt="">
-        <div style="font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:rgba(232,160,32,.65);margin-bottom:12px;font-weight:700">Jabad Lubavitch Argentina</div>
-        <h1 style="font-family:'Playfair Display',serif;font-size:clamp(28px,4.5vw,54px);color:#fff;font-weight:700;line-height:1.08;margin-bottom:8px">Centro Educativo<br><span style="color:#e8a020">Oholey Jinuj</span></h1>
-        <div style="font-size:14px;color:rgba(255,255,255,.35);margin-bottom:28px;letter-spacing:.08em">ETAPA 2 &nbsp;·&nbsp; PROYECTO CONSTRUCCIÓN</div>
-        <div style="display:flex;gap:0;justify-content:center;border:1px solid rgba(232,160,32,.2);border-radius:10px;overflow:hidden;max-width:560px;margin:0 auto">
-          <div style="flex:1;padding:14px 8px;border-right:1px solid rgba(232,160,32,.15)"><div style="font-size:22px;font-weight:800;color:#e8a020">18.000</div><div style="font-size:8px;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.12em;margin-top:3px">m² totales</div></div>
-          <div style="flex:1;padding:14px 8px;border-right:1px solid rgba(232,160,32,.15)"><div id="p-alumnos" style="font-size:22px;font-weight:800;color:#e8a020">1.300</div><div style="font-size:8px;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.12em;margin-top:3px">alumnos</div></div>
-          <div style="flex:1;padding:14px 8px;border-right:1px solid rgba(232,160,32,.15)"><div style="font-size:22px;font-weight:800;color:#e8a020">10</div><div style="font-size:8px;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.12em;margin-top:3px">niveles</div></div>
-          <div style="flex:1;padding:14px 8px;border-right:1px solid rgba(232,160,32,.15)"><div style="font-size:22px;font-weight:800;color:#e8a020">Jun 2026</div><div style="font-size:8px;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.12em;margin-top:3px">inicio</div></div>
-          <div style="flex:1;padding:14px 8px"><div style="font-size:22px;font-weight:800;color:#e8a020">Dic 2029</div><div style="font-size:8px;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.12em;margin-top:3px">entrega</div></div>
-        </div>
-        <div style="margin-top:18px;font-size:11px;color:rgba(255,255,255,.2)">Tucumán 3177 / Agüero 841, CABA</div>
+    <!-- ── SLIDE 1: HERO — fachada del Edificio Tucumán ───────── -->
+    <div class="p-slide on" id="ps-1">
+      <div class="hero-img"><img id="hero-fachada" src="img/fachada-tucuman.webp" alt="Fachada del Centro Educativo Oholey Jinuj, Tucumán 3177"></div>
+      <div class="hero-shade"></div>
+      <div class="hero-txt">
+        <div class="hero-brand"><img id="prs-logo" src="" alt=""><span>Jabad Lubavitch Argentina</span></div>
+        <div class="hero-kicker">Etapa 2 · El nuevo edificio</div>
+        <h1>Donde se forma<br><span>la próxima generación</span></h1>
+        <p class="hero-sub">Diez niveles, un solo propósito: educar con identidad, valores y excelencia.</p>
+      </div>
+      <div class="hero-stats">
+        <div><b>18.000</b><span>m² totales</span></div>
+        <div><b id="p-alumnos">1.300</b><span>alumnos</span></div>
+        <div><b>10</b><span>niveles</span></div>
+        <div><b>Jun 2026</b><span>inicio</span></div>
+        <div><b>Dic 2029</b><span>entrega</span></div>
+        <div class="hero-addr">Tucumán 3177 / Agüero 841, CABA</div>
       </div>
     </div>
 
@@ -1663,7 +1692,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
 <!-- PRESENTATION -->
 
 <script>
-const APP_VERSION = 'v1.0.169';
+const APP_VERSION = 'v1.0.170';
 // Avisos a donantes por email y WhatsApp: desactivados por ahora. Poner en true para reactivarlos.
 const NOTIFICACIONES_ACTIVAS = false;
 document.addEventListener('DOMContentLoaded',()=>{
@@ -1920,6 +1949,8 @@ const I18N_EN = {
   'CEOJ Etapa 2 · Proyecto Construcción': 'CEOJ Phase 2 · Construction Project',
   'Jabad Lubavitch Argentina': 'Chabad Lubavitch Argentina',
   'Centro Educativo': 'Education Center',
+  'Etapa 2 · El nuevo edificio': 'Phase 2 · The new building', 'Donde se forma': 'Where we shape', 'la próxima generación': 'the next generation',
+  'Diez niveles, un solo propósito: educar con identidad, valores y excelencia.': 'Ten levels, one purpose: to educate with identity, values and excellence.',
   'm² totales': 'total m²',
   'alumnos': 'students',
   'niveles': 'levels',
