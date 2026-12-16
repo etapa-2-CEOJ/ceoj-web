@@ -202,6 +202,37 @@ body:not(.private-mode) .private-only{display:none!important}
 .v3-sl{flex:1;appearance:none;-webkit-appearance:none;height:3px;background:rgba(255,255,255,.2);border-radius:2px;outline:none;border:none}
 .v3-sl::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#c8880a;cursor:pointer}
 #fp-tooltip{display:none;position:fixed;background:rgba(26,37,64,.97);color:#fff;padding:10px 13px;border-radius:8px;font-size:12px;z-index:200;pointer-events:none;box-shadow:0 4px 20px rgba(0,0,0,.3);max-width:240px;border:1px solid rgba(200,136,10,.5)}
+#edif-wrap{position:relative;width:min(1180px,100%,calc((100vh - 230px) * 2.017));margin:0 auto}
+#pg-pres.fullscreen #edif-wrap{width:min(1300px,100%,calc((100vh - 190px) * 2.017))}
+#edif-img{width:100%;display:block;border-radius:6px}
+#edif-svg{position:absolute;inset:0;width:100%;height:100%}
+.edif-lv{cursor:pointer}
+.edif-band{fill:#e8a020;fill-opacity:0;stroke:#e8a020;stroke-width:0;transition:fill-opacity .15s}
+.edif-lbl{fill:#e8a020;fill-opacity:0;stroke:#e8a020;stroke-width:0;transition:fill-opacity .15s}
+.edif-lv:hover .edif-band,.edif-lv.on .edif-band{fill-opacity:.3;stroke-width:5}
+.edif-lv:hover .edif-lbl,.edif-lv.on .edif-lbl{fill-opacity:.14;stroke-width:3}
+#edif-tip{display:none;position:fixed;z-index:9500;pointer-events:none;background:rgba(10,14,28,.95);color:#fff;border:1px solid rgba(232,160,32,.5);border-radius:8px;padding:8px 12px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+#edif-tip b{display:block;font-size:14px;color:#e8a020;letter-spacing:.04em}
+#edif-tip span{display:block;font-size:12px;color:rgba(255,255,255,.8)}
+#edif-tip i{display:block;font-style:normal;font-size:10px;color:rgba(255,255,255,.45);margin-top:3px}
+#edif-modal{position:fixed;inset:0;z-index:9000;background:rgba(5,8,18,.8);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:18px}
+#edif-modal.show{display:flex}
+.edif-mbox{background:#fff;border-radius:14px;width:min(1120px,100%);max-height:calc(100vh - 36px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.edif-mhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid #e2e8f0}
+#edif-mtitle{font-size:16px;font-weight:800;color:#1a2540;letter-spacing:.03em}
+#edif-msub{font-size:12px;color:#64748b}
+.edif-mbtns{display:flex;gap:6px;flex-shrink:0}
+.edif-mbtns button{border:1.5px solid #e2e8f0;background:#fff;border-radius:8px;min-width:34px;height:34px;padding:0 10px;font-size:14px;font-weight:700;color:#1a2540;cursor:pointer;font-family:inherit}
+.edif-mbtns button:hover{background:#f1f5f9}
+.edif-mbtns .edif-go{background:#1a2540;color:#fff;border-color:#1a2540;font-size:12px}
+.edif-mbtns .edif-go:hover{background:#c8880a;border-color:#c8880a}
+.edif-mbody{padding:12px 16px 10px;overflow:auto}
+#edif-mplan{position:relative;width:min(100%,calc((100vh - 170px) * 1.333));margin:0 auto}
+#edif-mimg{width:100%;display:block;border-radius:8px}
+#edif-msvg{position:absolute;inset:0;width:100%;height:100%}
+.edif-mhint{text-align:center;font-size:11px;color:#94a3b8;margin-top:6px}
+#fp-tooltip{z-index:9600!important}
+@media(max-width:768px){.edif-mbtns .edif-go{display:none}#ps-edif{padding:20px 10px!important}}
 #fp-view-tog{display:inline-flex;border:1.5px solid #e2e8f0;border-radius:7px;overflow:hidden;background:#fff}
 #fp-view-tog button{border:none;background:transparent;padding:7px 13px;font-size:12px;font-weight:700;color:#64748b;cursor:pointer;font-family:inherit}
 #fp-view-tog button+button{border-left:1.5px solid #e2e8f0}
@@ -768,6 +799,32 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
 </div>
 
 <!-- 360 -->
+<!-- POPUP PLANTA 3D (desde el corte del edificio) -->
+<div id="edif-tip"></div>
+<div id="edif-modal" onclick="if(event.target===this)closeEdifPlan()">
+  <div class="edif-mbox" role="dialog" aria-modal="true" aria-labelledby="edif-mtitle">
+    <div class="edif-mhead">
+      <div style="min-width:0">
+        <div id="edif-mtitle">—</div>
+        <div id="edif-msub"></div>
+      </div>
+      <div class="edif-mbtns">
+        <button type="button" onclick="edifStep(-1)" title="Piso de abajo" aria-label="Piso de abajo">↓</button>
+        <button type="button" onclick="edifStep(1)" title="Piso de arriba" aria-label="Piso de arriba">↑</button>
+        <button type="button" class="edif-go" onclick="edifGoPlanos()">Ver en Planos</button>
+        <button type="button" onclick="closeEdifPlan()" aria-label="Cerrar">✕</button>
+      </div>
+    </div>
+    <div class="edif-mbody">
+      <div id="edif-mplan">
+        <img id="edif-mimg" src="" alt="">
+        <svg id="edif-msvg" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+      <div class="edif-mhint">Pasá el cursor por un espacio para ver sus datos</div>
+    </div>
+  </div>
+</div>
+
 <!-- POPUP MOBILE PLANOS -->
 <div id="fp-mob-popup">
   <div id="fp-mob-backdrop" onclick="closeFpPopup()"></div>
@@ -1108,6 +1165,19 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
           <div style="flex:1;padding:14px 8px"><div style="font-size:22px;font-weight:800;color:#e8a020">Dic 2029</div><div style="font-size:8px;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.12em;margin-top:3px">entrega</div></div>
         </div>
         <div style="margin-top:18px;font-size:11px;color:rgba(255,255,255,.2)">Tucumán 3177 / Agüero 841, CABA</div>
+      </div>
+    </div>
+
+    <!-- ── SLIDE: EDIFICIO TUCUMÁN — CORTE INTERACTIVO ─────────── -->
+    <div class="p-slide" id="ps-edif" style="background:#0b0f1c;padding:34px 40px 26px">
+      <div style="text-align:center;margin-bottom:14px">
+        <div style="font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:rgba(232,160,32,.7);font-weight:700;margin-bottom:6px">Edificio Tucumán</div>
+        <h2 style="font-family:'Playfair Display',serif;font-size:clamp(20px,2.6vw,30px);color:#fff;font-weight:700;margin-bottom:4px">Recorré el edificio piso por piso</h2>
+        <div style="font-size:11px;color:rgba(255,255,255,.45)">Pasá el cursor por un nivel · Click para ver su planta 3D</div>
+      </div>
+      <div id="edif-wrap">
+        <img id="edif-img" src="img/edificio-tucuman-corte.jpg" alt="Corte del Edificio Tucumán">
+        <svg id="edif-svg" viewBox="0 0 2269 1125" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"></svg>
       </div>
     </div>
 
@@ -1689,7 +1759,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
 <!-- PRESENTATION -->
 
 <script>
-const APP_VERSION = 'v1.0.157';
+const APP_VERSION = 'v1.0.158';
 // Avisos a donantes por email y WhatsApp: desactivados por ahora. Poner en true para reactivarlos.
 const NOTIFICACIONES_ACTIVAS = false;
 document.addEventListener('DOMContentLoaded',()=>{
@@ -1704,6 +1774,18 @@ document.addEventListener('DOMContentLoaded',()=>{
 // agregá la línea 'texto en español': 'texto en inglés' a I18N_EN.
 // ═══════════════════════════════════════════════════════════
 const I18N_EN = {
+  'Edificio Tucumán': 'Tucumán Building',
+  'Recorré el edificio piso por piso': 'Explore the building floor by floor',
+  'Pasá el cursor por un nivel · Click para ver su planta 3D': 'Hover over a level · Click to see its 3D floor plan',
+  'Click para ver la planta 3D': 'Click to see the 3D floor plan',
+  'Pasá el cursor por un espacio para ver sus datos': 'Hover over a space to see its details',
+  'Ver en Planos': 'Open in Floor Plans',
+  '6° Piso': '6th Floor', '5° Piso': '5th Floor', '4° Piso': '4th Floor', '3° Piso': '3rd Floor', '2° Piso': '2nd Floor', '1° Piso': '1st Floor',
+  '6° PISO': '6TH FLOOR', '5° PISO': '5TH FLOOR', '4° PISO': '4TH FLOOR', '3° PISO': '3RD FLOOR', '2° PISO': '2ND FLOOR', '1° PISO': '1ST FLOOR',
+  'TERRAZA': 'ROOFTOP TERRACE', 'PLANTA BAJA': 'GROUND FLOOR', 'SUBSUELO 1': 'BASEMENT 1', 'SUBSUELO 2': 'BASEMENT 2',
+  'Sector deportes': 'Sports area', 'Seminario chicas': "Girls' Seminary", 'Primaria nenas': "Girls' Elementary",
+  'Gan': 'Kindergarten', 'Capacitación docente': 'Teacher training', 'Hall, SUM y patio': 'Lobby, multipurpose hall & playground',
+  'Salón de fiestas y recepción': 'Event hall & reception', 'Salón de fiestas y gimnasio': 'Event hall & gym',
   // ── Navegación / topbar ──
   'Inicio': 'Home',
   'Proyecto Construcción': 'Construction Project',
@@ -6209,10 +6291,11 @@ function dlTemplate(type) {
 // PRESENTATION
 // ============================================================
 let pSlide = 0;
-const TOTAL_SLIDES = 10;
+const TOTAL_SLIDES = document.querySelectorAll('.p-slide').length;
 
 function renderPresImages() {
   const si = (id, src) => { const el = document.getElementById(id); if (el) el.src = src; };
+  renderEdif();
   si('prs-logo',  LOGO_SRC);
   si('prs-logo2', LOGO_SRC);
   si('prs-edu1', NR['maternal_p1']);
@@ -6230,6 +6313,115 @@ function renderPresImages() {
   si('prs-ri4',  NR['balcon_p2']);
   si('prs-ri5',  NR['centro_edu_p1']);
 }
+// ── Corte del Edificio Tucumán: hover por nivel + popup con planta 3D ──
+// Coordenadas en el viewBox 0 0 2269 1125 de img/edificio-tucuman-corte.jpg.
+// y/h: franja del nivel sobre el edificio; ly/lh: su rótulo en el panel derecho.
+const EDIF_LEVELS = [
+  { f:'terraza', n:'Terraza',      u:'Sector deportes',               y:30,  h:98,  ly:45,  lh:80 },
+  { f:'p6',      n:'6° Piso',      u:'Seminario chicas',              y:128, h:110, ly:180, lh:80 },
+  { f:'p5',      n:'5° Piso',      u:'Primaria nenas',                y:238, h:110, ly:335, lh:80 },
+  { f:'p4',      n:'4° Piso',      u:'Primaria nenas',                y:348, h:104, ly:335, lh:80 },
+  { f:'p3',      n:'3° Piso',      u:'Gan',                           y:452, h:106, ly:515, lh:80 },
+  { f:'p2',      n:'2° Piso',      u:'Gan',                           y:558, h:105, ly:515, lh:80 },
+  { f:'p1',      n:'1° Piso',      u:'Capacitación docente',          y:663, h:102, ly:660, lh:80 },
+  { f:'pb',      n:'Planta Baja',  u:'Hall, SUM y patio',             y:765, h:87,  ly:768, lh:77 },
+  { f:'ss1',     n:'Subsuelo 1',   u:'Salón de fiestas y recepción',  y:852, h:138, ly:978, lh:80 },
+  { f:'ss2',     n:'Subsuelo 2',   u:'Salón de fiestas y gimnasio',   y:990, h:135, ly:978, lh:80 },
+];
+const EDIF_ORDER = ['ss2','ss1','pb','p1','p2','p3','p4','p5','p6','terraza'];
+let edifCur = null, edifPrevFp = null;
+
+function renderEdif() {
+  const svg = document.getElementById('edif-svg');
+  if (!svg || svg.childElementCount) return;
+  svg.innerHTML = EDIF_LEVELS.map(l => `
+    <g class="edif-lv" data-f="${l.f}" onmouseenter="edifIn(event,'${l.f}')" onmousemove="edifMove(event)"
+       onmouseleave="edifOut()" onclick="openEdifPlan('${l.f}')">
+      <rect class="edif-band" x="0" y="${l.y}" width="1688" height="${l.h}" rx="4"/>
+      <rect class="edif-lbl" x="1700" y="${l.ly}" width="560" height="${l.lh}" rx="10"/>
+    </g>`).join('');
+}
+function edifLevel(f) { return EDIF_LEVELS.find(l => l.f === f); }
+function edifIn(e, f) {
+  const l = edifLevel(f), tip = document.getElementById('edif-tip');
+  if (!l || !tip) return;
+  tip.innerHTML = `<b>${l.n}</b><span>${l.u}</span><i>Click para ver la planta 3D</i>`;
+  tip.style.display = 'block';
+  if (typeof applyLang === 'function') applyLang();
+  edifMove(e);
+}
+function edifMove(e) {
+  const tip = document.getElementById('edif-tip');
+  if (!tip || tip.style.display !== 'block') return;
+  const x = Math.min(e.clientX + 18, window.innerWidth - tip.offsetWidth - 10);
+  tip.style.left = x + 'px';
+  tip.style.top = Math.max(10, e.clientY - tip.offsetHeight - 12) + 'px';
+}
+function edifOut() { const tip = document.getElementById('edif-tip'); if (tip) tip.style.display = 'none'; }
+
+function openEdifPlan(f) {
+  const l = edifLevel(f);
+  if (!l || !FLOOR_MAP[f]) return;
+  edifOut();
+  if (edifCur === null) edifPrevFp = fpCurrent;
+  edifCur = f;
+  fpCurrent = f;                       // fpHover toma los datos del piso actual
+  const prev = fpView; fpView = '3d';
+  let rooms = [];
+  try { rooms = fpGetRooms(f); } finally { fpView = prev; }
+  document.getElementById('edif-mtitle').textContent = l.n.toUpperCase();
+  document.getElementById('edif-msub').textContent = l.u;
+  const img = document.getElementById('edif-mimg');
+  img.src = 'img/plantas3d/' + f + '.jpg?v=' + APP_VERSION;
+  img.alt = 'Planta 3D — ' + l.n;
+  const svg = document.getElementById('edif-msvg');
+  svg.setAttribute('viewBox', `0 0 ${FP3D_W} ${FP3D_H}`);
+  svg.innerHTML = rooms.map(r => `
+    <g class="edif-room" style="cursor:pointer" onmouseenter="fpHover(event,'${r.id}')" onmousemove="fpHover(event,'${r.id}')"
+       onmouseleave="edifRoomOut(this)" onclick="fpHover(event,'${r.id}')">
+      <rect x="${r.x}" y="${r.y}" width="${r.W}" height="${r.H}" rx="2" fill="${r.color}" fill-opacity="0"
+        stroke="${r.color}" stroke-width="0" style="transition:all .15s"/>
+    </g>`).join('');
+  document.querySelectorAll('.edif-lv').forEach(g => g.classList.toggle('on', g.dataset.f === f));
+  document.getElementById('edif-modal').classList.add('show');
+  if (typeof applyLang === 'function') applyLang();
+}
+function edifRoomOut(g) {
+  const r = g.querySelector('rect');
+  if (r) { r.setAttribute('fill-opacity', '0'); r.setAttribute('stroke-width', '0'); }
+  const tip = document.getElementById('fp-tooltip'); if (tip) tip.style.display = 'none';
+}
+function closeEdifPlan() {
+  document.getElementById('edif-modal').classList.remove('show');
+  const tip = document.getElementById('fp-tooltip'); if (tip) tip.style.display = 'none';
+  document.querySelectorAll('.edif-lv.on').forEach(g => g.classList.remove('on'));
+  if (edifPrevFp) fpCurrent = edifPrevFp;
+  edifCur = null;
+}
+function edifStep(d) {
+  if (!edifCur) return;
+  const i = EDIF_ORDER.indexOf(edifCur) + d;
+  if (i >= 0 && i < EDIF_ORDER.length) openEdifPlan(EDIF_ORDER[i]);
+}
+function edifGoPlanos() {
+  const f = edifCur;
+  closeEdifPlan(); closePres();
+  goPage('planos');
+  fpSetView('3d');
+  renderFloor(f);
+}
+// Teclado del popup: va antes que el de la presentación (Escape no debe cerrarla)
+window.addEventListener('keydown', e => {
+  if (!document.getElementById('edif-modal')?.classList.contains('show')) return;
+  if (e.key === 'Escape') closeEdifPlan();
+  else if (e.key === 'ArrowUp' || e.key === 'ArrowRight') edifStep(1);
+  else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') edifStep(-1);
+  else return;
+  e.preventDefault(); e.stopImmediatePropagation();
+}, true);
+document.addEventListener('DOMContentLoaded', renderEdif);
+renderEdif();
+
 function openPres() {
   goPage('pres');
   document.getElementById('pg-pres').classList.add('fullscreen');
