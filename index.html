@@ -301,6 +301,7 @@ body:not(.private-mode) .private-only{display:none!important}
 .h-numgrid b{display:block;font-size:clamp(44px,6vw,88px);font-weight:900;letter-spacing:-.03em;line-height:1;background:linear-gradient(180deg,#fff 30%,#f5c048);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
 .h-numgrid span{display:block;margin-top:10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.55)}
 .h-numgrid-4{grid-template-columns:repeat(4,1fr);margin-bottom:40px}
+.h-numgrid-nomb{margin-bottom:0}
 .h-edif{background:radial-gradient(ellipse at 30% 50%,#141c33 0%,#08060F 70%)}
 .h-split{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(28px,5vw,70px);align-items:center}
 .h-edif-img img{width:100%;display:block;filter:drop-shadow(0 30px 60px rgba(0,0,0,.6))}
@@ -1335,7 +1336,6 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
   <section class="h-sec h-mision" id="ps-2">
     <img class="h-bg" data-nr="hall_salon_pb" alt="">
     <div class="h-in">
-      <div class="h-kick rv">Nuestra misión</div>
       <h2 class="h-big rv" style="--d:.1s">Un espacio donde cada alumno<br><em>descubre su identidad judía</em></h2>
       <div class="h-pillars">
         <div class="rv" style="--d:.2s"><b>01</b><h3>Educación</h3><p>Maternal, Jardín Gan, Escuela Primaria y Seminario bajo un mismo techo</p></div>
@@ -1349,13 +1349,11 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
   <section class="h-sec h-nums" id="ps-3">
     <div class="h-in">
       <div class="h-kick rv">El proyecto en números</div>
-      <div class="h-numgrid">
+      <div class="h-numgrid h-numgrid-4 h-numgrid-nomb">
         <div class="rv"><b data-count="18000">18.000</b><span>metros cuadrados</span></div>
         <div class="rv" style="--d:.08s"><b id="p-alumnos2" data-count="1300">1.300</b><span>alumnos</span></div>
         <div class="rv" style="--d:.16s"><b data-count="10">10</b><span>niveles</span></div>
-        <div class="rv" style="--d:.24s"><b data-count="122">122</b><span>espacios con naming</span></div>
-        <div class="rv" style="--d:.32s"><b data-count="6">6</b><span>etapas de obra</span></div>
-        <div class="rv" style="--d:.4s"><b>2030</b><span>entrega del edificio</span></div>
+        <div class="rv" style="--d:.24s"><b>2030</b><span>entrega del edificio</span></div>
       </div>
     </div>
   </section>
@@ -1652,7 +1650,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
 <!-- PRESENTATION -->
 
 <script>
-const APP_VERSION = 'v1.0.180';
+const APP_VERSION = 'v1.0.181';
 // Avisos a donantes por email y WhatsApp: desactivados por ahora. Poner en true para reactivarlos.
 const NOTIFICACIONES_ACTIVAS = false;
 document.addEventListener('DOMContentLoaded',()=>{
