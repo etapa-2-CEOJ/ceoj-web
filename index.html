@@ -1689,7 +1689,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
 <!-- PRESENTATION -->
 
 <script>
-const APP_VERSION = 'v1.0.155';
+const APP_VERSION = 'v1.0.156';
 // Avisos a donantes por email y WhatsApp: desactivados por ahora. Poner en true para reactivarlos.
 const NOTIFICACIONES_ACTIVAS = false;
 document.addEventListener('DOMContentLoaded',()=>{
@@ -4859,6 +4859,8 @@ function renderFloor(fid) {
     </div>`;
   fpResetZoom();
   fpInitZoom();
+  fpFitSize();
+  requestAnimationFrame(fpFitSize);
   // Summary panel
   const rooms = fpGetRooms(fpCurrent).filter(r => r.m2 > 0);
   const total = rooms.reduce((a, r) => a + r.m2, 0);
@@ -4944,6 +4946,30 @@ function fpApplyZoom() {
   if (lbl) lbl.textContent = Math.round(fpZ.scale * 100) + '%';
 }
 function fpResetZoom() { fpZ = { scale: 1, x: 0, y: 0 }; fpApplyZoom(); }
+
+// Tamaño inicial: la planta entra completa en la ventana (sin zoom).
+// Limita el ancho del plano para que su alto no supere el espacio visible.
+function fpFitSize() {
+  const wrap = document.getElementById('fp-svg-wrap');
+  if (!wrap) return;
+  const box = wrap.parentElement;
+  if (!box || !box.clientWidth) return;            // página oculta: se ajusta al mostrarla
+  const dims = fpDims();
+  const ratio = dims.vh / dims.vw;
+  const cs = getComputedStyle(box);
+  const availW = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const availH = window.innerHeight - Math.max(0, wrap.getBoundingClientRect().top) - 18;
+  let w = availW;
+  if (availH > 240 && availW * ratio > availH) w = Math.floor(availH / ratio);
+  wrap.style.width = w + 'px';
+  wrap.style.maxWidth = '100%';
+  wrap.style.margin = '0 auto';
+  fpClampZoom(); fpApplyZoom();
+}
+window.addEventListener('resize', () => {
+  clearTimeout(window._fpFitT);
+  window._fpFitT = setTimeout(() => { if (document.querySelector('#pg-planos.on')) fpFitSize(); }, 120);
+});
 
 function fpClampZoom() {
   const wrap = document.getElementById('fp-svg-wrap');
