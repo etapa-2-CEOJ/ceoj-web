@@ -202,6 +202,10 @@ body:not(.private-mode) .private-only{display:none!important}
 .v3-sl{flex:1;appearance:none;-webkit-appearance:none;height:3px;background:rgba(255,255,255,.2);border-radius:2px;outline:none;border:none}
 .v3-sl::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#c8880a;cursor:pointer}
 #fp-tooltip{display:none;position:fixed;background:rgba(26,37,64,.97);color:#fff;padding:10px 13px;border-radius:8px;font-size:12px;z-index:200;pointer-events:none;box-shadow:0 4px 20px rgba(0,0,0,.3);max-width:240px;border:1px solid rgba(200,136,10,.5)}
+#fp-view-tog{display:inline-flex;border:1.5px solid #e2e8f0;border-radius:7px;overflow:hidden;background:#fff}
+#fp-view-tog button{border:none;background:transparent;padding:7px 13px;font-size:12px;font-weight:700;color:#64748b;cursor:pointer;font-family:inherit}
+#fp-view-tog button+button{border-left:1.5px solid #e2e8f0}
+#fp-view-tog button.on{background:#1a2540;color:#fff}
 .fp-room{cursor:pointer;transition:opacity .15s}.fp-room:hover{opacity:.8}
 .fp-handle{fill:#fff;stroke:#c8880a;stroke-width:1.5;cursor:pointer;transition:fill .1s}
 .fp-handle:hover{fill:#c8880a}
@@ -700,6 +704,10 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
         <option value="p6">PISO 6 — Aulas + SUM</option>
         <option value="terraza">TERRAZA — Canchas + Jardín</option>
       </select>
+      <div id="fp-view-tog" role="group" aria-label="Vista del plano">
+        <button type="button" data-v="2d" onclick="fpSetView('2d')">2D</button>
+        <button type="button" data-v="3d" onclick="fpSetView('3d')">3D</button>
+      </div>
       <button class="btn btn-ghost btn-sm private-only" onclick="toggleFPCoords()" id="btn-fp-coords" title="Muestra coordenadas al pasar el cursor — útil para calibrar posición de zonas">📍 Calibrar</button>
       <button class="btn btn-ghost btn-sm private-only" onclick="toggleFPEdit()" id="btn-fp-edit">✏️ Editar zonas</button>
     </div>
@@ -1681,7 +1689,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
 <!-- PRESENTATION -->
 
 <script>
-const APP_VERSION = 'v1.0.154';
+const APP_VERSION = 'v1.0.155';
 // Avisos a donantes por email y WhatsApp: desactivados por ahora. Poner en true para reactivarlos.
 const NOTIFICACIONES_ACTIVAS = false;
 document.addEventListener('DOMContentLoaded',()=>{
@@ -4737,6 +4745,59 @@ const FLOOR_MAP = {
   }
 };
 
+// ── Vista 2D / 3D ────────────────────────────────────────────
+// Las imágenes 3D se sirven desde el repo (img/plantas3d/<piso>.jpg).
+// Las zonas 3D se derivan de las 2D con FP3D_FIT (alineadas comparando paredes);
+// los ajustes hechos con "Editar zonas" en 3D se guardan aparte, con clave '<piso>@3d'.
+const FP3D_W = 1253, FP3D_H = 940;
+const FP3D_FIT = {  // zona 2D (1400×989) → imagen 3D: X = a·x + c, Y = b·y + d
+  ss2:     { a:1.0497, b:0.9446, c:-118.4, d:-33.4 },
+  ss1:     { a:1.0526, b:0.9890, c:-121.5, d:-6.3 },
+  pb:      { a:1.0853, b:1.0258, c:-127.8, d:-35.6 },
+  p1:      { a:1.0403, b:0.9628, c:-62.5,  d:-42.8 },
+  p2:      { a:1.1433, b:1.0394, c:-162.1, d:-38.6 },
+  p3:      { a:1.1013, b:1.0596, c:-160.4, d:-49.9 },
+  p4:      { a:1.1500, b:1.0342, c:-173.0, d:-40.6 },
+  p5:      { a:1.1584, b:1.0764, c:-191.9, d:-103.6 },
+  p6:      { a:1.0876, b:1.0500, c:-159.6, d:-44.8 },
+  terraza: { a:1.0313, b:0.9890, c:-98.4,  d:-30.0 },
+};
+let fpView = '2d';
+try { if (localStorage.getItem('ceoj_fp_view') === '3d') fpView = '3d'; } catch (_) {}
+
+function fpIs3D(fid) { return fpView === '3d' && !!FP3D_FIT[fid || fpCurrent]; }
+function fpOvKey(fid) { fid = fid || fpCurrent; return fpIs3D(fid) ? fid + '@3d' : fid; }
+function fpDims(fid) {
+  fid = fid || fpCurrent;
+  if (fpIs3D(fid)) return { vw: FP3D_W, vh: FP3D_H };
+  const d = FLOOR_MAP[fid]; return { vw: d ? d.vw : 1400, vh: d ? d.vh : 989 };
+}
+// Zonas base de la vista actual: en 3D, las del 2D (con sus ajustes) transformadas
+function fpBaseRooms(fid) {
+  fid = fid || fpCurrent;
+  const base = FLOOR_MAP[fid];
+  if (!base) return [];
+  const ov2 = fpEditOverrides[fid] || {};
+  const rooms = base.rooms.map(r => ov2[r.id] ? {...r, ...ov2[r.id]} : {...r});
+  if (!fpIs3D(fid)) return rooms;
+  const t = FP3D_FIT[fid];
+  return rooms.map(r => ({...r,
+    x: Math.round(t.a * r.x + t.c), y: Math.round(t.b * r.y + t.d),
+    W: Math.round(t.a * r.W),       H: Math.round(t.b * r.H) }));
+}
+function fpSetView(v) {
+  fpView = v === '3d' ? '3d' : '2d';
+  try { localStorage.setItem('ceoj_fp_view', fpView); } catch (_) {}
+  fpEditSelId = null;
+  renderFloor(fpCurrent);
+}
+function fpSyncViewTog() {
+  document.querySelectorAll('#fp-view-tog button').forEach(b => {
+    const on = b.dataset.v === (fpIs3D() ? '3d' : '2d');
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+  });
+}
+
 // ── Estado del plano ─────────────────────────────────────────
 let fpCurrent  = 'pb';
 let fpSelected = null;
@@ -4754,7 +4815,9 @@ function renderFloor(fid) {
 
   // Cache-busting: al reemplazar los planos en Supabase con las mismas URLs,
   // se agrega ?v=APP_VERSION para forzar la recarga y evitar el plano viejo cacheado.
-  const imgBase = FLOORS[fpCurrent] || '';
+  const imgBase = fpIs3D() ? 'img/plantas3d/' + fpCurrent + '.jpg' : (FLOORS[fpCurrent] || '');
+  const dims = fpDims();
+  fpSyncViewTog();
   const imgSrcVal = imgBase ? imgBase + (imgBase.includes('?') ? '&' : '?') + 'v=' + APP_VERSION : '';
 
   // El contenedor es un div relativo con la imagen real como fondo
@@ -4777,7 +4840,7 @@ function renderFloor(fid) {
 
       <!-- SVG overlay con zonas interactivas -->
       <svg id="fp-svg"
-        viewBox="0 0 ${d.vw} ${d.vh}"
+        viewBox="0 0 ${dims.vw} ${dims.vh}"
         xmlns="http://www.w3.org/2000/svg"
         style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:all"
         onmousemove="fpEditMouseMove(event)"
@@ -5214,10 +5277,10 @@ function fpEditPersist() {
 
 // Devuelve los rooms del piso actual con overrides aplicados (copia mutable)
 function fpGetRooms(fid) {
-  const base = FLOOR_MAP[fid];
-  if (!base) return [];
-  const ov = fpEditOverrides[fid] || {};
-  return base.rooms.map(r => ov[r.id] ? {...r, ...ov[r.id]} : {...r});
+  const rooms = fpBaseRooms(fid);
+  if (!fpIs3D(fid)) return rooms;
+  const ov = fpEditOverrides[fpOvKey(fid)] || {};
+  return rooms.map(r => ov[r.id] ? {...r, ...ov[r.id]} : r);
 }
 
 // Genera el HTML SVG de los rooms según el modo (normal vs edición)
@@ -5309,8 +5372,7 @@ function fpSvgPoint(e) {
   const svg  = document.getElementById('fp-svg');
   if (!svg) return {x:0, y:0};
   const rect = svg.getBoundingClientRect();
-  const d    = FLOOR_MAP[fpCurrent];
-  if (!d) return {x:0, y:0};
+  const d    = fpDims();
   return {
     x: (e.clientX - rect.left)  / rect.width  * d.vw,
     y: (e.clientY - rect.top)   / rect.height * d.vh
@@ -5349,12 +5411,12 @@ function fpEditMouseMove(e) {
   nx = Math.round(nx); ny = Math.round(ny);
   nW = Math.round(nW); nH = Math.round(nH);
 
-  if (!fpEditOverrides[fpCurrent]) fpEditOverrides[fpCurrent] = {};
-  if (!fpEditOverrides[fpCurrent][fpDragState.id]) fpEditOverrides[fpCurrent][fpDragState.id] = {};
-  Object.assign(fpEditOverrides[fpCurrent][fpDragState.id], {x:nx, y:ny, W:nW, H:nH});
+  const ok = fpOvKey();
+  if (!fpEditOverrides[ok]) fpEditOverrides[ok] = {};
+  if (!fpEditOverrides[ok][fpDragState.id]) fpEditOverrides[ok][fpDragState.id] = {};
+  Object.assign(fpEditOverrides[ok][fpDragState.id], {x:nx, y:ny, W:nW, H:nH});
 
-  const base = FLOOR_MAP[fpCurrent].rooms.find(r => r.id === fpDragState.id);
-  const r = base ? {...base, ...fpEditOverrides[fpCurrent][fpDragState.id]} : null;
+  const r = fpGetRooms(fpCurrent).find(x => x.id === fpDragState.id) || null;
   if (r) { fpEditUpdateDOM(r); fpEditShowInfo(r); }
 }
 
@@ -5414,12 +5476,12 @@ function fpEditShowInfo(r) {
 function fpEditInputChange(id, key, val) {
   const v = parseInt(val);
   if (isNaN(v)) return;
-  if (!fpEditOverrides[fpCurrent])       fpEditOverrides[fpCurrent] = {};
-  if (!fpEditOverrides[fpCurrent][id])   fpEditOverrides[fpCurrent][id] = {};
-  fpEditOverrides[fpCurrent][id][key] = v;
+  const ok = fpOvKey();
+  if (!fpEditOverrides[ok])       fpEditOverrides[ok] = {};
+  if (!fpEditOverrides[ok][id])   fpEditOverrides[ok][id] = {};
+  fpEditOverrides[ok][id][key] = v;
   fpEditPersist();
-  const base = FLOOR_MAP[fpCurrent].rooms.find(r => r.id === id);
-  const r = base ? {...base, ...fpEditOverrides[fpCurrent][id]} : null;
+  const r = fpGetRooms(fpCurrent).find(x => x.id === id) || null;
   if (r) fpEditUpdateDOM(r);
 }
 
@@ -5429,7 +5491,7 @@ function fpEditExport() {
   const lines = rooms.map(r =>
     `      { id:'${r.id}', name:'${r.name}', m2:${r.m2}, w:'${r.w||''}', h:'${r.h||''}', color:'${r.color}',\n        x:${r.x}, y:${r.y}, W:${r.W}, H:${r.H}, img:'${r.img||''}', desc:'${r.desc}' },`
   ).join('\n');
-  const code = `  ${fpCurrent}: {\n    key: '${fpCurrent}', label: '${d?.label||''}',\n    vw: 1400, vh: 989,\n    rooms: [\n${lines}\n    ]\n  },`;
+  const code = `  ${fpCurrent}: {\n    key: '${fpCurrent}', label: '${d?.label||''}',\n    vw: ${fpDims().vw}, vh: ${fpDims().vh},${fpIs3D() ? ' // vista 3D' : ''}\n    rooms: [\n${lines}\n    ]\n  },`;
   const area = document.getElementById('fp-export-area');
   const ta   = document.getElementById('fp-export-code');
   if (ta) { ta.value = code; }
@@ -5440,7 +5502,7 @@ function fpEditExport() {
 }
 
 function fpEditResetFloor() {
-  delete fpEditOverrides[fpCurrent];
+  delete fpEditOverrides[fpOvKey()];
   fpEditPersist();
   fpEditSelId = null;
   const el = document.getElementById('fp-edit-info');
