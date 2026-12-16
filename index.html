@@ -276,7 +276,7 @@ body:not(.private-mode) .private-only{display:none!important}
 #ps-1{padding:0;background:#08060F;overflow:hidden;align-items:stretch;justify-content:flex-start}
 #ps-1 .hero-img{position:absolute;inset:0;overflow:hidden}
 #ps-1 .hero-img img{width:100%;height:100%;object-fit:cover;object-position:52% 62%;transform-origin:38% 70%;animation:heroZoom 22s ease-out forwards}
-@keyframes heroZoom{from{transform:scale(1.14)}to{transform:scale(1.02)}}
+@keyframes heroZoom{from{transform:scale(1.08)}to{transform:scale(1)}}
 #ps-1 .hero-shade{position:absolute;inset:0;pointer-events:none;background:
   linear-gradient(90deg,rgba(6,9,20,.9) 0%,rgba(6,9,20,.62) 30%,rgba(6,9,20,0) 56%),
   linear-gradient(180deg,rgba(6,9,20,.55) 0%,rgba(6,9,20,0) 26%,rgba(6,9,20,0) 78%,rgba(6,9,20,.92) 100%)}
@@ -1216,7 +1216,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
 
     <!-- ── SLIDE 1: HERO — fachada del Edificio Tucumán ───────── -->
     <div class="p-slide on" id="ps-1">
-      <div class="hero-img"><img id="hero-fachada" src="img/fachada-tucuman.webp" alt="Fachada del Centro Educativo Oholey Jinuj, Tucumán 3177"></div>
+      <div class="hero-img"><img id="hero-fachada" src="img/fachada-home.webp" alt="Fachada del Centro Educativo Oholey Jinuj, Tucumán 3177"></div>
       <div class="hero-shade"></div>
       <div class="hero-txt">
         <div class="hero-brand"><img id="prs-logo" src="" alt=""><span>Jabad Lubavitch Argentina</span></div>
@@ -1698,7 +1698,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
 <!-- PRESENTATION -->
 
 <script>
-const APP_VERSION = 'v1.0.171';
+const APP_VERSION = 'v1.0.172';
 // Avisos a donantes por email y WhatsApp: desactivados por ahora. Poner en true para reactivarlos.
 const NOTIFICACIONES_ACTIVAS = false;
 document.addEventListener('DOMContentLoaded',()=>{
