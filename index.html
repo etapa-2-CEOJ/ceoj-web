@@ -245,10 +245,13 @@ body:not(.private-mode) .private-only{display:none!important}
 #fp-tools{flex:0 0 auto;width:132px;display:flex;flex-direction:column;gap:6px;padding:9px;background:linear-gradient(180deg,#141c33,#08060F);border-radius:10px;box-shadow:0 4px 16px rgba(8,6,15,.25);position:sticky;top:8px}
 #fp-view-tog{display:flex;flex-direction:column;gap:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.12)}
 #fp-tools .v3c-btn{width:100%;text-align:left;padding:8px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+#fp-360-ctrls{display:none;flex-direction:column;gap:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.12)}
+#fp-tools.v360 #fp-360-ctrls{display:flex}
+.fp-tools-lbl{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#e8a020;padding:2px 2px 0}
 #fp-tools .v3c-btn.on{background:rgba(200,136,10,.35);border-color:#c8880a}
 #fp-360-slot{position:relative;width:100%;aspect-ratio:16/9;background:#08060F}
 #fp-360-slot #v3-wrap{position:absolute;inset:0;height:100%!important}
-@media(max-width:768px){#fp-stage{flex-direction:column-reverse;align-items:stretch}#fp-tools{width:auto;flex-direction:row;flex-wrap:wrap;position:static}#fp-view-tog{flex-direction:row;flex-wrap:wrap;padding-top:0;border-top:none}#fp-tools .v3c-btn{width:auto}}
+@media(max-width:768px){#fp-stage{flex-direction:column-reverse;align-items:stretch}#fp-tools{width:auto;flex-direction:row;flex-wrap:wrap;position:static}#fp-tools.v360 #fp-360-ctrls{flex-direction:row;flex-wrap:wrap;width:100%;padding-top:6px;border-top:1px solid rgba(255,255,255,.12)}#fp-view-tog{flex-direction:row;flex-wrap:wrap;padding-top:0;border-top:none}#fp-tools .v3c-btn{width:auto}}
 #fp-vid-box{position:relative;width:100%;aspect-ratio:16/9;background:#0b1220}
 #fp-vid-box iframe,#fp-yt{position:absolute;inset:0;width:100%;height:100%;border:0}
 #fp-vid-end{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(11,18,32,.72);z-index:56}
@@ -668,7 +671,6 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
       <div class="ni" data-page="avance"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 4v4l3 2"/></svg><span class="ni-lbl">Avance de Obra</span></div>
       <div class="sb-sec private-only">Contenido</div>
       <div class="ni" data-page="planos"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="12" height="12" rx="1"/><path d="M2 6h12M6 6v8"/></svg><span class="ni-lbl">Plantas</span><span class="nbadge nb-teal">SVG</span></div>
-      <div class="ni" data-page="v360"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><ellipse cx="8" cy="8" rx="3" ry="6"/><path d="M2 8h12"/></svg><span class="ni-lbl">Tour 360</span><span class="nbadge nb-gold">6</span></div>
       <div class="ni" data-page="galeria"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="10" rx="1"/><circle cx="6" cy="7" r="1.5"/><path d="M2 11l3-3 3 3 2-2 4 4"/></svg><span class="ni-lbl">Galería</span></div>
       <div class="mm-nav-hdr" id="nav-multimedia" onclick="toggleMmMenu()"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="14" height="10" rx="1.5"/><polygon points="6,6 11,8 6,10"/></svg><span class="ni-lbl">Multimedia</span><span class="mm-chev" id="mm-chev-main">›</span></div>
       <div class="mm-submenu" id="mm-submenu-main">
@@ -797,6 +799,16 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
             <button type="button" class="v3c-btn" data-v="video" onclick="fpSetView('video')">🎥 Recorrido</button>
             <button type="button" class="v3c-btn" data-v="360" onclick="fpSetView('360')">🌐 Vista 360</button>
           </div>
+          <!-- Controles del recorrido 360 (solo visibles en Vista 360) -->
+          <div id="fp-360-ctrls">
+            <div class="fp-tools-lbl">Recorrido 360°</div>
+            <button class="v3c-btn" onclick="setFOV(90)">Normal</button>
+            <button class="v3c-btn" onclick="setFOV(60)">Zoom</button>
+            <button class="v3c-btn" onclick="setFOV(115)">Gran angular</button>
+            <button class="v3c-btn" onclick="v3ar=!v3ar">↻ Auto</button>
+            <button class="v3c-btn" id="btn-light" onclick="toggleLight()">💡 Luz</button>
+            <button class="v3c-btn" id="btn-dims" onclick="toggleDims()">📐 Medidas</button>
+          </div>
         </div>
       </div>
       <!-- REAL PLAN IMAGE (toggle) -->
@@ -871,14 +883,6 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
       <div style="display:flex;align-items:center;gap:9px">
         <div style="width:20px;height:20px;background:#c8880a;border-radius:4px;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 16 16" fill="none" width="11"><circle cx="8" cy="8" r="6" stroke="#fff" stroke-width="1.4"/><ellipse cx="8" cy="8" rx="3" ry="6" stroke="#fff" stroke-width="1.4"/><path d="M2 8h12" stroke="#fff" stroke-width="1.4"/></svg></div>
         <div><div id="v3-name" style="font-size:14px;color:#fff;font-weight:700">--</div><div id="v3-sub" style="font-size:10px;color:rgba(255,255,255,.4)">Arrastrar · Scroll zoom · ← → cambiar · R auto-rotar</div></div>
-      </div>
-      <div style="display:flex;gap:5px">
-        <button class="v3c-btn" onclick="setFOV(90)">Normal</button>
-        <button class="v3c-btn" onclick="setFOV(60)">Zoom</button>
-        <button class="v3c-btn" onclick="setFOV(115)">Gran angular</button>
-        <button class="v3c-btn" onclick="v3ar=!v3ar">↻ Auto</button>
-        <button class="v3c-btn" id="btn-light" onclick="toggleLight()">💡 Luz</button>
-        <button class="v3c-btn" id="btn-dims" onclick="toggleDims()">📐 Medidas</button>
       </div>
     </div>
     <div id="v3-light-panel">
@@ -1659,7 +1663,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
 <!-- PRESENTATION -->
 
 <script>
-const APP_VERSION = 'v1.0.168';
+const APP_VERSION = 'v1.0.169';
 // Avisos a donantes por email y WhatsApp: desactivados por ahora. Poner en true para reactivarlos.
 const NOTIFICACIONES_ACTIVAS = false;
 document.addEventListener('DOMContentLoaded',()=>{
@@ -1682,7 +1686,7 @@ const I18N_EN = {
   'Elegí un piso para ver su plano': 'Choose a floor to see its plan',
   'Pasá el cursor por un nivel · Click para abrir su plano': 'Hover over a level · Click to open its plan',
   'Click para abrir el plano': 'Click to open the plan',
-  '🎥 Recorrido': '🎥 Tour', '🌐 Vista 360': '🌐 360° view', 'Fachada': 'Facade', 'Hall de entrada': 'Entrance lobby', 'Hall Agüero': 'Agüero lobby',
+  '🎥 Recorrido': '🎥 Tour', '🌐 Vista 360': '🌐 360° view', 'Recorrido 360°': '360° tour', 'Fachada': 'Facade', 'Hall de entrada': 'Entrance lobby', 'Hall Agüero': 'Agüero lobby',
   'Recepción y salón de fiestas': 'Reception & event hall', '↻ Ver de nuevo': '↻ Watch again', 'Ver recorrido completo ↗': 'Watch full tour ↗',
   '🏢 Ver edificio': '🏢 View building', 'Ver edificio': 'View building', 'Edificio': 'Building',
   '6° Piso': '6th Floor', '5° Piso': '5th Floor', '4° Piso': '4th Floor', '3° Piso': '3rd Floor', '2° Piso': '2nd Floor', '1° Piso': '1st Floor',
@@ -4782,6 +4786,7 @@ function fpSetView(v) {
 }
 function fpSyncViewTog() {
   const cur = fpIs360() ? '360' : fpIsVideo() ? 'video' : fpIs3D() ? '3d' : '2d';
+  document.getElementById('fp-tools')?.classList.toggle('v360', cur === '360');
   document.querySelectorAll('#fp-view-tog button').forEach(b => {
     if (b.dataset.v === 'video') b.style.display = FP_VIDEO[fpCurrent] ? '' : 'none';
     if (b.dataset.v === '360')   b.style.display = fpCurrent === FP_360_FLOOR ? '' : 'none';
