@@ -204,7 +204,7 @@ body:not(.private-mode) .private-only{display:none!important}
 #fp-tooltip{display:none;position:fixed;background:rgba(26,37,64,.97);color:#fff;padding:10px 13px;border-radius:8px;font-size:12px;z-index:200;pointer-events:none;box-shadow:0 4px 20px rgba(0,0,0,.3);max-width:240px;border:1px solid rgba(200,136,10,.5)}
 #fp-edif{display:none;position:absolute;inset:0;z-index:20;background:radial-gradient(ellipse at 45% 55%,#141c33 0%,#0b0f1c 65%)}
 #pg-planos.fp-overview #fp-edif{display:block}
-#pg-planos.fp-overview #btn-fp-edif,#pg-planos.fp-overview #fp-view-tog{display:none}
+#pg-planos.fp-overview #fp-tools{display:none}
 #fp-mini{padding:12px 14px;border-bottom:1px solid #f1f5f9}
 .fp-mini-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .fp-mini-top span{font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.07em}
@@ -240,10 +240,15 @@ body:not(.private-mode) .private-only{display:none!important}
 #fp-floor-title b{display:block;font-size:14px;font-weight:800;color:#f5c048;letter-spacing:.05em;line-height:1.15}
 #fp-floor-title span{display:block;font-size:11px;color:rgba(255,255,255,.8);margin-top:2px}
 @media(max-width:768px){#fp-floor-title{top:6px;left:6px;padding:5px 9px}#fp-floor-title b{font-size:12px}}
-#fp-view-tog{display:inline-flex;border:1.5px solid #e2e8f0;border-radius:7px;overflow:hidden;background:#fff}
-#fp-view-tog button{border:none;background:transparent;padding:7px 13px;font-size:12px;font-weight:700;color:#64748b;cursor:pointer;font-family:inherit}
-#fp-view-tog button+button{border-left:1.5px solid #e2e8f0}
-#fp-view-tog button.on{background:#1a2540;color:#fff}
+#fp-stage{display:flex;justify-content:center;align-items:flex-start;gap:12px}
+#fp-stage>#fp-svg-wrap{flex:0 0 auto;min-width:0}
+#fp-tools{flex:0 0 auto;width:132px;display:flex;flex-direction:column;gap:6px;padding:9px;background:linear-gradient(180deg,#141c33,#08060F);border-radius:10px;box-shadow:0 4px 16px rgba(8,6,15,.25);position:sticky;top:8px}
+#fp-view-tog{display:flex;flex-direction:column;gap:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.12)}
+#fp-tools .v3c-btn{width:100%;text-align:left;padding:8px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+#fp-tools .v3c-btn.on{background:rgba(200,136,10,.35);border-color:#c8880a}
+#fp-360-slot{position:relative;width:100%;aspect-ratio:16/9;background:#08060F}
+#fp-360-slot #v3-wrap{position:absolute;inset:0;height:100%!important}
+@media(max-width:768px){#fp-stage{flex-direction:column-reverse;align-items:stretch}#fp-tools{width:auto;flex-direction:row;flex-wrap:wrap;position:static}#fp-view-tog{flex-direction:row;flex-wrap:wrap;padding-top:0;border-top:none}#fp-tools .v3c-btn{width:auto}}
 #fp-vid-box{position:relative;width:100%;aspect-ratio:16/9;background:#0b1220}
 #fp-vid-box iframe,#fp-yt{position:absolute;inset:0;width:100%;height:100%;border:0}
 #fp-vid-end{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(11,18,32,.72);z-index:56}
@@ -754,12 +759,6 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
         <option value="p6">PISO 6 — Aulas + SUM</option>
         <option value="terraza">TERRAZA — Canchas + Jardín</option>
       </select>
-      <button type="button" class="btn btn-ghost btn-sm" id="btn-fp-edif" onclick="fpShowEdif()">🏢 Ver edificio</button>
-      <div id="fp-view-tog" role="group" aria-label="Vista del plano">
-        <button type="button" data-v="2d" onclick="fpSetView('2d')">2D</button>
-        <button type="button" data-v="3d" onclick="fpSetView('3d')">3D</button>
-        <button type="button" data-v="video" onclick="fpSetView('video')">🎥 Recorrido</button>
-      </div>
       <button class="btn btn-ghost btn-sm private-only" onclick="toggleFPCoords()" id="btn-fp-coords" title="Muestra coordenadas al pasar el cursor — útil para calibrar posición de zonas">📍 Calibrar</button>
       <button class="btn btn-ghost btn-sm private-only" onclick="toggleFPEdit()" id="btn-fp-edit">✏️ Editar zonas</button>
     </div>
@@ -785,9 +784,20 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
       <div id="fp-coord-display" style="display:none;position:absolute;top:8px;right:8px;background:rgba(26,37,64,.85);color:#f5c048;padding:5px 10px;border-radius:6px;font-size:11px;font-family:'DM Mono',monospace;z-index:50;pointer-events:none;border:1px solid rgba(200,136,10,.4)">x:0  y:0</div>
       <!-- TOOLTIP -->
       <div id="fp-tooltip" style="display:none;position:fixed;background:#1a2540;color:#fff;padding:9px 12px;border-radius:8px;font-size:12px;z-index:100;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.25);max-width:220px;border:1px solid rgba(200,136,10,.4)"></div>
-      <!-- SVG PLAN -->
-      <div id="fp-svg-wrap" style="position:relative">
-        <svg id="fp-svg" viewBox="0 0 900 620" xmlns="http://www.w3.org/2000/svg"></svg>
+      <!-- SVG PLAN + botones de vista (columna oscura, estilo Tour 360) -->
+      <div id="fp-stage">
+        <div id="fp-svg-wrap" style="position:relative">
+          <svg id="fp-svg" viewBox="0 0 900 620" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <div id="fp-tools" role="group" aria-label="Vista del plano">
+          <button type="button" class="v3c-btn" id="btn-fp-edif" onclick="fpShowEdif()">🏢 Ver edificio</button>
+          <div id="fp-view-tog">
+            <button type="button" class="v3c-btn" data-v="2d" onclick="fpSetView('2d')">2D</button>
+            <button type="button" class="v3c-btn" data-v="3d" onclick="fpSetView('3d')">3D</button>
+            <button type="button" class="v3c-btn" data-v="video" onclick="fpSetView('video')">🎥 Recorrido</button>
+            <button type="button" class="v3c-btn" data-v="360" onclick="fpSetView('360')">🌐 Vista 360</button>
+          </div>
+        </div>
       </div>
       <!-- REAL PLAN IMAGE (toggle) -->
       <div id="fp-real-wrap" style="display:none">
@@ -1649,7 +1659,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
 <!-- PRESENTATION -->
 
 <script>
-const APP_VERSION = 'v1.0.167';
+const APP_VERSION = 'v1.0.168';
 // Avisos a donantes por email y WhatsApp: desactivados por ahora. Poner en true para reactivarlos.
 const NOTIFICACIONES_ACTIVAS = false;
 document.addEventListener('DOMContentLoaded',()=>{
@@ -1672,7 +1682,7 @@ const I18N_EN = {
   'Elegí un piso para ver su plano': 'Choose a floor to see its plan',
   'Pasá el cursor por un nivel · Click para abrir su plano': 'Hover over a level · Click to open its plan',
   'Click para abrir el plano': 'Click to open the plan',
-  '🎥 Recorrido': '🎥 Tour', 'Fachada': 'Facade', 'Hall de entrada': 'Entrance lobby', 'Hall Agüero': 'Agüero lobby',
+  '🎥 Recorrido': '🎥 Tour', '🌐 Vista 360': '🌐 360° view', 'Fachada': 'Facade', 'Hall de entrada': 'Entrance lobby', 'Hall Agüero': 'Agüero lobby',
   'Recepción y salón de fiestas': 'Reception & event hall', '↻ Ver de nuevo': '↻ Watch again', 'Ver recorrido completo ↗': 'Watch full tour ↗',
   '🏢 Ver edificio': '🏢 View building', 'Ver edificio': 'View building', 'Edificio': 'Building',
   '6° Piso': '6th Floor', '5° Piso': '5th Floor', '4° Piso': '4th Floor', '3° Piso': '3rd Floor', '2° Piso': '2nd Floor', '1° Piso': '1st Floor',
@@ -2970,13 +2980,14 @@ function closeSidebar() {
 let _ovRefreshTimer = null;
 function goPage(page) {
   _curPage = page;
+  if (typeof fpV3Return === 'function') fpV3Return();
   document.querySelectorAll('.pg').forEach(el => el.classList.remove('on'));
   document.querySelectorAll('.ni[data-page]').forEach(el => el.classList.remove('on'));
   const pg = eid('pg-' + page); if(pg) pg.classList.add('on');
   const ni = document.querySelector('.ni[data-page="' + page + '"]'); if(ni) ni.classList.add('on');
   if (PAGE_RENDERS[page]) PAGE_RENDERS[page]();
   v3active = (page === 'v360');
-  if (page === 'v360') setTimeout(initV360, 80);
+  if (page === 'v360') setTimeout(() => { initV360(); v3Resize(); }, 80);
   clearInterval(_ovRefreshTimer);
   if (page === 'overview') _ovRefreshTimer = setInterval(renderOverview, 60000);
   if (typeof applyLang === 'function') applyLang();
@@ -2988,7 +2999,7 @@ document.addEventListener('visibilitychange', () => {
     v3active = false;
     clearInterval(_ovRefreshTimer); _ovRefreshTimer = null;
   } else {
-    if (document.querySelector('#pg-v360.on')) v3active = true;
+    if (document.querySelector('#pg-v360.on') || document.getElementById('fp-360-slot')) v3active = true;
     if (document.querySelector('#pg-overview.on')) { renderOverview(); _ovRefreshTimer = setInterval(renderOverview, 60000); }
   }
 });
@@ -4763,16 +4774,17 @@ function fpBaseRooms(fid) {
     W: Math.round(t.a * r.W),       H: Math.round(t.b * r.H) }));
 }
 function fpSetView(v) {
-  fpView = v === '3d' ? '3d' : v === 'video' ? 'video' : '2d';
-  // El recorrido no se recuerda entre visitas (no arranca un video solo al entrar)
-  if (fpView !== 'video') { try { localStorage.setItem('ceoj_fp_view', fpView); } catch (_) {} }
+  fpView = ['3d', 'video', '360'].includes(v) ? v : '2d';
+  // Recorrido y 360 no se recuerdan entre visitas (no arrancan solos al entrar)
+  if (fpView === '2d' || fpView === '3d') { try { localStorage.setItem('ceoj_fp_view', fpView); } catch (_) {} }
   fpEditSelId = null;
   renderFloor(fpCurrent);
 }
 function fpSyncViewTog() {
-  const cur = fpIsVideo() ? 'video' : fpIs3D() ? '3d' : '2d';
+  const cur = fpIs360() ? '360' : fpIsVideo() ? 'video' : fpIs3D() ? '3d' : '2d';
   document.querySelectorAll('#fp-view-tog button').forEach(b => {
     if (b.dataset.v === 'video') b.style.display = FP_VIDEO[fpCurrent] ? '' : 'none';
+    if (b.dataset.v === '360')   b.style.display = fpCurrent === FP_360_FLOOR ? '' : 'none';
     const on = b.dataset.v === cur;
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
   });
@@ -4801,6 +4813,20 @@ const FP_VIDEO = {
 };
 let fpVid = null, fpVidTimer = null, fpVidIdx = 0, fpVidFid = null;
 
+// ── Vista 360 (solo Planta Baja): usa el mismo visor del Tour 360, embebido en Plantas
+const FP_360_FLOOR = 'pb';
+function fpIs360(fid) { return fpView === '360' && !fpEditMode && (fid || fpCurrent) === FP_360_FLOOR; }
+function fpV3Return() {
+  const v3 = document.getElementById('v3-wrap'), pg = document.getElementById('pg-v360');
+  if (v3 && pg && v3.parentElement !== pg) { pg.insertBefore(v3, pg.firstChild); v3active = false; }
+}
+function fpV3Mount() {
+  const slot = document.getElementById('fp-360-slot'), v3 = document.getElementById('v3-wrap');
+  if (!slot || !v3) return;
+  slot.appendChild(v3);
+  v3active = true;
+  if (v3ok) { v3Resize(); } else { initV360(); }
+}
 function fpIsVideo(fid) { return fpView === 'video' && !fpEditMode && !!FP_VIDEO[fid || fpCurrent]; }
 
 function fpVidStop() {
@@ -4886,6 +4912,7 @@ let namingPublicSnapshot = null;
 function renderFloor(fid) {
   fpCurrent = fid || 'pb';
   fpVidStop();
+  fpV3Return();
   document.getElementById('pg-planos')?.classList.remove('fp-overview');
   fpMarkMini();
   const selEl = document.getElementById('floor-sel');
@@ -4915,7 +4942,13 @@ function renderFloor(fid) {
   const lvT = edifLevel(fpCurrent);
   const titleHTML = `<div id="fp-floor-title"><b>${lvT ? lvT.n.toUpperCase() : d.label}</b>${lvT ? `<span>${lvT.u}</span>` : ''}</div>`;
 
-  if (fpIsVideo()) {
+  if (fpIs360()) {
+    wrap.style.background = '#08060F';
+    wrap.innerHTML = '<div id="fp-360-slot"></div>';
+    fpFitSize();
+    fpV3Mount();
+    requestAnimationFrame(() => { fpFitSize(); if (v3ok) v3Resize(); });
+  } else if (fpIsVideo()) {
     // Vista recorrido: video del piso en lugar del plano
     wrap.style.background = '#0b1220';
     wrap.innerHTML = fpVidHTML(fpCurrent, titleHTML);
@@ -5051,17 +5084,21 @@ function fpFitSize() {
   if (!box || !box.clientWidth) return;            // página oculta: se ajusta al mostrarla
   const dims = fpDims();
   const vid = !!document.getElementById('fp-vid-box');
-  const ratio = vid ? 9 / 16 : dims.vh / dims.vw;
+  const ratio = (vid || document.getElementById('fp-360-slot')) ? 9 / 16 : dims.vh / dims.vw;
   const cs = getComputedStyle(box);
-  const availW = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const tools = document.getElementById('fp-tools');
+  const toolsW = (tools && box.id === 'fp-stage' && cs.flexDirection.startsWith('row'))
+    ? tools.offsetWidth + (parseFloat(cs.columnGap) || 0) : 0;
+  const availW = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - toolsW;
   const availH = window.innerHeight - Math.max(0, wrap.getBoundingClientRect().top) - 18
     - (vid ? (document.getElementById('fp-vid-bar')?.offsetHeight || 50) : 0);
   let w = availW;
   if (availH > 240 && availW * ratio > availH) w = Math.floor(availH / ratio);
   wrap.style.width = w + 'px';
   wrap.style.maxWidth = '100%';
-  wrap.style.margin = '0 auto';
+  wrap.style.margin = box.id === 'fp-stage' ? '0' : '0 auto';
   fpClampZoom(); fpApplyZoom();
+  if (document.getElementById('fp-360-slot') && typeof v3ok !== 'undefined' && v3ok) v3Resize();
 }
 window.addEventListener('resize', () => {
   clearTimeout(window._fpFitT);
@@ -5674,8 +5711,7 @@ function initV360() {
   v3r.toneMapping = THREE.ACESFilmicToneMapping;
   v3r.toneMappingExposure = 1.0;
 
-  const W = wrap.clientWidth  || (window.innerWidth - 240);
-  const H = Math.max(440, window.innerHeight - 56 - 108);
+  const { W, H } = v3Size();
   v3r.setSize(W, H);
 
   v3s   = new THREE.Scene();
@@ -5721,14 +5757,24 @@ function initV360() {
 
   window.addEventListener('resize', () => {
     if (!v3ok) return;
-    const W2 = wrap.clientWidth || (window.innerWidth - 240);
-    const H2 = Math.max(440, window.innerHeight - 56 - 108);
-    v3r.setSize(W2, H2);
-    v3cam.aspect = W2 / H2;
-    v3cam.updateProjectionMatrix();
+    v3Resize();
   });
 
   animV360();
+}
+
+// Tamaño del visor: en su página ocupa la pantalla; embebido en Plantas, su recuadro
+function v3Size() {
+  const wrap = document.getElementById('v3-wrap');
+  if (wrap && wrap.closest('#fp-360-slot')) return { W: wrap.clientWidth || 800, H: wrap.clientHeight || 450 };
+  return { W: (wrap && wrap.clientWidth) || (window.innerWidth - 240), H: Math.max(440, window.innerHeight - 56 - 108) };
+}
+function v3Resize() {
+  if (!v3r || !v3cam) return;
+  const { W, H } = v3Size();
+  v3r.setSize(W, H);
+  v3cam.aspect = W / H;
+  v3cam.updateProjectionMatrix();
 }
 
 function loadV360(idx) {
@@ -5891,7 +5937,7 @@ function updateDimPanel() {
 
 document.addEventListener('keydown', e => {
   const p = document.getElementById('pg-v360');
-  if (!p || !p.classList.contains('on')) return;
+  if (!p || !(p.classList.contains('on') || document.querySelector('#pg-planos.on #fp-360-slot #v3-wrap'))) return;
   if (e.key === 'ArrowRight') { v3ar = false; loadV360((v3cur + 1) % PANOS.length); }
   if (e.key === 'ArrowLeft')  { v3ar = false; loadV360((v3cur - 1 + PANOS.length) % PANOS.length); }
   if (e.key === 'r' || e.key === 'R') v3ar = !v3ar;
@@ -6360,6 +6406,7 @@ function renderEdif() {
 // Vista general de Plantas: el corte grande del edificio
 function fpShowEdif() {
   fpVidStop();
+  fpV3Return();
   renderEdif();
   document.getElementById('pg-planos')?.classList.add('fp-overview');
   const tip = document.getElementById('fp-tooltip'); if (tip) tip.style.display = 'none';
