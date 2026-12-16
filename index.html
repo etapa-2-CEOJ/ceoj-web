@@ -1182,7 +1182,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
       </div>
       <div id="edif-stage">
         <div id="edif-wrap">
-          <img id="edif-img" src="img/edificio-tucuman-corte.webp" alt="Corte del Edificio Tucumán" onload="edifFit()">
+          <img id="edif-img" alt="Corte del Edificio Tucumán" onload="edifFit()">
           <svg id="edif-svg" viewBox="0 0 1633 1125" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"></svg>
           <div id="edif-lbl" aria-live="polite"><span class="edif-line"></span><div><b></b><span></span><i>Click para ver la planta 3D</i></div></div>
         </div>
@@ -1767,7 +1767,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
 <!-- PRESENTATION -->
 
 <script>
-const APP_VERSION = 'v1.0.161';
+const APP_VERSION = 'v1.0.162';
 // Avisos a donantes por email y WhatsApp: desactivados por ahora. Poner en true para reactivarlos.
 const NOTIFICACIONES_ACTIVAS = false;
 document.addEventListener('DOMContentLoaded',()=>{
@@ -6339,6 +6339,8 @@ const EDIF_ORDER = ['ss2','ss1','pb','p1','p2','p3','p4','p5','p6','terraza'];
 let edifCur = null, edifPrevFp = null;
 
 function renderEdif() {
+  const img = document.getElementById('edif-img');
+  if (img && !img.getAttribute('src')) img.src = 'img/edificio-tucuman-corte.webp?v=' + APP_VERSION;
   const svg = document.getElementById('edif-svg');
   if (!svg || svg.childElementCount) return;
   svg.innerHTML = EDIF_LEVELS.map(l => `
