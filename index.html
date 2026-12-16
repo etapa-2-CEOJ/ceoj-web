@@ -236,6 +236,10 @@ body:not(.private-mode) .private-only{display:none!important}
 #edif-lbl i{display:block;font-style:normal;font-size:10px;color:rgba(255,255,255,.4);margin-top:4px}
 @media(max-width:899px){#edif-lbl{left:auto;right:8px;padding:8px 12px;background:rgba(10,14,28,.92);border:1px solid rgba(232,160,32,.45);border-radius:8px}#edif-lbl .edif-line{display:none}.edif-head{max-width:90%}}
 #fp-tooltip{z-index:9600!important}
+#fp-floor-title{position:absolute;top:10px;left:10px;z-index:55;pointer-events:none;background:rgba(26,37,64,.92);border-left:4px solid #c8880a;border-radius:7px;padding:7px 12px;box-shadow:0 3px 12px rgba(0,0,0,.18)}
+#fp-floor-title b{display:block;font-size:14px;font-weight:800;color:#f5c048;letter-spacing:.05em;line-height:1.15}
+#fp-floor-title span{display:block;font-size:11px;color:rgba(255,255,255,.8);margin-top:2px}
+@media(max-width:768px){#fp-floor-title{top:6px;left:6px;padding:5px 9px}#fp-floor-title b{font-size:12px}}
 #fp-view-tog{display:inline-flex;border:1.5px solid #e2e8f0;border-radius:7px;overflow:hidden;background:#fff}
 #fp-view-tog button{border:none;background:transparent;padding:7px 13px;font-size:12px;font-weight:700;color:#64748b;cursor:pointer;font-family:inherit}
 #fp-view-tog button+button{border-left:1.5px solid #e2e8f0}
@@ -1632,7 +1636,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
 <!-- PRESENTATION -->
 
 <script>
-const APP_VERSION = 'v1.0.164';
+const APP_VERSION = 'v1.0.165';
 // Avisos a donantes por email y WhatsApp: desactivados por ahora. Poner en true para reactivarlos.
 const NOTIFICACIONES_ACTIVAS = false;
 document.addEventListener('DOMContentLoaded',()=>{
@@ -4810,6 +4814,9 @@ function renderFloor(fid) {
 
       </svg>
     </div>
+    <!-- Nombre del piso (fijo, fuera del zoom) -->
+    ${(() => { const lv = edifLevel(fpCurrent);
+      return `<div id="fp-floor-title"><b>${lv ? lv.n.toUpperCase() : d.label}</b>${lv ? `<span>${lv.u}</span>` : ''}</div>`; })()}
     <!-- Controles de zoom -->
     <div id="fp-zoom-ctrl" style="position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:5px;z-index:60">
       <div id="fp-zoom-pct" style="text-align:center;font-size:9px;font-weight:700;color:#64748b;font-family:'DM Mono',monospace;background:rgba(255,255,255,.9);border-radius:5px;padding:2px 0">100%</div>
