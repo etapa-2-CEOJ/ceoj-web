@@ -389,7 +389,7 @@ body:not(.private-mode) .private-only{display:none!important}
 #ps-1 .hero-stats>div:not(.hero-addr){display:flex;flex-direction:column;border-left:2px solid #c8880a;padding-left:10px}
 #ps-1 .hero-stats b{font-size:clamp(18px,2vw,28px);font-weight:800;color:#fff;line-height:1.1}
 #ps-1 .hero-stats span{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-top:3px}
-#ps-1 .hero-cue{position:absolute;right:clamp(24px,5vw,72px);bottom:clamp(16px,3vh,28px);z-index:3;display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:none;cursor:pointer;font-family:inherit;color:rgba(255,255,255,.85);font-size:9px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;opacity:0;animation:heroIn 1s 1.8s ease-out forwards;transition:opacity .4s}
+#ps-1 .hero-cue{position:absolute;left:0;right:0;margin:0 auto;width:max-content;bottom:clamp(16px,3vh,28px);z-index:3;display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:none;cursor:pointer;font-family:inherit;color:rgba(255,255,255,.85);font-size:9px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;opacity:0;animation:heroIn 1s 1.8s ease-out forwards;transition:opacity .4s}
 #ps-1 .hero-cue i{width:24px;height:38px;border:2px solid rgba(255,255,255,.8);border-radius:13px;position:relative}
 #ps-1 .hero-cue i::after{content:'';position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:#f5c048;animation:cueDot 1.8s ease-in-out infinite}
 #ps-1 .hero-cue::after{content:'';width:10px;height:10px;border-right:2px solid #f5c048;border-bottom:2px solid #f5c048;transform:rotate(45deg);animation:cueArrow 1.8s ease-in-out infinite}
@@ -1659,7 +1659,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
 <!-- PRESENTATION -->
 
 <script>
-const APP_VERSION = 'v1.0.177';
+const APP_VERSION = 'v1.0.178';
 // Avisos a donantes por email y WhatsApp: desactivados por ahora. Poner en true para reactivarlos.
 const NOTIFICACIONES_ACTIVAS = false;
 document.addEventListener('DOMContentLoaded',()=>{
