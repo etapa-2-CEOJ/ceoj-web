@@ -882,18 +882,6 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
   <div class="ph">
     <div><h1>Planos Interactivos</h1><p>Hover para ver info · Click para detalles · 🔍 Zoom con +/−, la rueda o pellizcando · arrastrá para mover</p></div>
     <div class="ph-btns">
-      <select id="floor-sel" onchange="renderFloor(this.value)" style="background:#fff;border:1.5px solid #e2e8f0;color:#1a2540;padding:7px 12px;border-radius:7px;font-size:13px;font-weight:600;outline:none;cursor:pointer">
-        <option value="ss2">SUBSUELO 2 — Salón de Fiestas + Gimnasio</option>
-        <option value="ss1">SUBSUELO 1 — Salón Fiestas + Recepción</option>
-        <option value="pb" selected>PLANTA BAJA — Hall + Patio + SUM</option>
-        <option value="p1">PISO 1 — Maternal — Aulas + Dirección</option>
-        <option value="p2">PISO 2 — Gan — Aulas + SUM + Balcón</option>
-        <option value="p3">PISO 3 — Gan — Aulas + SUM + Comedor</option>
-        <option value="p4">PISO 4 — Aulas + SUM + Comedor</option>
-        <option value="p5">PISO 5 — Aulas + SUM</option>
-        <option value="p6">PISO 6 — Aulas + SUM</option>
-        <option value="terraza">TERRAZA — Canchas + Jardín</option>
-      </select>
       <button class="btn btn-ghost btn-sm private-only" onclick="toggleFPCoords()" id="btn-fp-coords" title="Muestra coordenadas al pasar el cursor — útil para calibrar posición de zonas">📍 Calibrar</button>
       <button class="btn btn-ghost btn-sm private-only" onclick="toggleFPEdit()" id="btn-fp-edit">✏️ Editar zonas</button>
     </div>
@@ -1650,7 +1638,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
 <!-- PRESENTATION -->
 
 <script>
-const APP_VERSION = 'v1.0.183';
+const APP_VERSION = 'v1.0.184';
 // Avisos a donantes por email y WhatsApp: desactivados por ahora. Poner en true para reactivarlos.
 const NOTIFICACIONES_ACTIVAS = false;
 document.addEventListener('DOMContentLoaded',()=>{
