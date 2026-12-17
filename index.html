@@ -1090,7 +1090,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
             <div>
                 <p class="mm-video-label">Video Proyecto</p>
                 <div class="mm-video-wrap">
-                    <iframe src="https://www.youtube.com/embed/feNMg_BkvCY"
+                    <iframe src="https://www.youtube.com/embed/feNMg_BkvCY?mute=1"
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                         allowfullscreen></iframe>
                 </div>
@@ -1098,7 +1098,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
             <div>
                 <p class="mm-video-label">Recorrido Animado</p>
                 <div class="mm-video-wrap">
-                    <iframe src="https://www.youtube.com/embed/C1n9aPIp6io"
+                    <iframe src="https://www.youtube.com/embed/C1n9aPIp6io?mute=1"
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                         allowfullscreen></iframe>
                 </div>
@@ -1112,7 +1112,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
         <div class="mm-single">
             <p class="mm-video-label">¿Cómo se hizo San Luis? - Subtítulos English</p>
             <div class="mm-video-wrap">
-                <iframe src="https://www.youtube.com/embed/dt1UAlPoyo8"
+                <iframe src="https://www.youtube.com/embed/dt1UAlPoyo8?mute=1"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowfullscreen></iframe>
             </div>
@@ -1638,7 +1638,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
 <!-- PRESENTATION -->
 
 <script>
-const APP_VERSION = 'v1.0.184';
+const APP_VERSION = 'v1.0.185';
 // Avisos a donantes por email y WhatsApp: desactivados por ahora. Poner en true para reactivarlos.
 const NOTIFICACIONES_ACTIVAS = false;
 document.addEventListener('DOMContentLoaded',()=>{
@@ -3030,7 +3030,7 @@ function playMmVideo(videoId, title, etapa) {
   eid('mm-player-tag').textContent = etapa;
   eid('mm-player-ttl').textContent = title;
   const iframe = eid('mm-player-iframe');
-  if (iframe) iframe.src = 'https://www.youtube.com/embed/' + videoId + '?autoplay=1';
+  if (iframe) iframe.src = 'https://www.youtube.com/embed/' + videoId + '?autoplay=1&mute=1&playsinline=1';
   closeSidebar();
 }
 function showMmGrid() {
@@ -4876,8 +4876,8 @@ function fpVidStart(fid) {
     fpVid = new YT.Player('fp-yt', {
       host: 'https://www.youtube-nocookie.com',
       videoId: FP_VIDEO_ID,
-      playerVars: { start: segs[0].a, autoplay: 1, rel: 0, playsinline: 1, modestbranding: 1 },
-      events: { onReady: e => { try { e.target.playVideo(); } catch (_) {} } },
+      playerVars: { start: segs[0].a, autoplay: 1, mute: 1, rel: 0, playsinline: 1, modestbranding: 1 },
+      events: { onReady: e => { try { e.target.mute(); e.target.playVideo(); } catch (_) {} } },
     });
     fpVidTimer = setInterval(fpVidTick, 250);
   });
